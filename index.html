@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lupus in Tabula</title>
 <meta name="description" content="Lupus in Tabula per telefoni: ognuno gioca dal proprio cellulare e un telefono fa da narratore con la voce.">
-<meta name="theme-color" content="#0e1020">
+<meta name="theme-color" content="#0c0a12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lupus">
@@ -16,10 +16,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Almendra:ital,wght@0,400;0,700;1,400&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* Un solo mondo visivo: notte. Layout a colonna unica pensato per il telefono, tavolo rotondo come motivo. */
-:root{--bg:#0e1020;--bg2:#171b36;--line:#2b3160;--ink:#efe7d2;--mute:#9298ba;--lamp:#f0b54a;--lamp-ink:#1b1405;--wolf:#e0644a;--vill:#7fbf91;--deep:#04050a;--fd:'Fraunces',Georgia,serif;--fb:'Figtree',system-ui,sans-serif;color-scheme:dark}
+:root{--bg:#0c0a12;--bg2:#171220;--line:#3a2f4c;--ink:#f1ecde;--mute:#a198b4;--lamp:#f26a1b;--lamp-ink:#1a0a02;--wolf:#e03a4e;--vill:#6fbf8b;--deep:#050408;--fd:'Pirata One','UnifrakturCook',Georgia,serif;--fa:'Almendra',Georgia,serif;--fb:'Figtree',system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--fb);-webkit-tap-highlight-color:transparent}
@@ -61,28 +61,57 @@ label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute
 .plist .nm{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plist li.dead .nm{text-decoration:line-through;color:var(--mute)}
 .plist li.cur{border-color:var(--lamp)}
-.table{position:relative;width:min(100%,300px);aspect-ratio:1;margin:4px auto;border-radius:50%;background:radial-gradient(circle,#232850 0,#151937 70%);border:1px solid var(--line)}
+.table{position:relative;width:min(100%,300px);aspect-ratio:1;margin:4px auto;border-radius:50%;background:radial-gradient(circle,#2a1d3a 0,#140f1c 72%);border:1px solid var(--line)}
 .table .seat{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--fb);background:var(--bg);border:2px solid var(--line);color:var(--ink)}
 .table .seat.dead{opacity:.35;text-decoration:line-through}.table .seat.cur{border-color:var(--lamp);color:var(--lamp)}.table .seat.me{background:var(--lamp);color:var(--lamp-ink);border-color:var(--lamp)}
 .table .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mute);padding:30%}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pick{appearance:none;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:14px;padding:14px 10px;font:500 17px var(--fb);cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;min-height:56px;justify-content:center}
-.pick.sel{border-color:var(--lamp);background:#2a2610;color:var(--lamp)}
+.pick.sel{border-color:var(--lamp);background:#2e1708;color:var(--lamp)}
 .pick small{font-size:11px;color:var(--wolf);font-weight:700;letter-spacing:.03em}
 .pick:disabled{opacity:.45}
 .bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--lamp);transition:width .5s linear}
 .night{flex:1;display:flex;flex-direction:column;gap:16px;justify-content:center;min-height:70vh}
-.night .dim{text-align:center;color:#20254a;font:italic 500 18px var(--fd)}
+.night .dim{text-align:center;color:#33283f;font:italic 400 20px var(--fa)}
 .say{font:500 26px/1.25 var(--fd);text-align:center;color:var(--ink)}
 .rolecard{border-radius:22px;padding:26px 20px;text-align:center;display:flex;flex-direction:column;gap:12px;min-height:240px;justify-content:center;border:1.5px solid var(--line);background:linear-gradient(160deg,#1c2146,#12152e);cursor:pointer}
 .rolecard.wolf{border-color:var(--wolf)}.rolecard .rn{font:700 40px var(--fd)}.rolecard.wolf .rn{color:var(--wolf)}
 .hostmenu{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding-bottom:max(6px,env(safe-area-inset-bottom));pointer-events:none}
-.hostmenu button{pointer-events:auto;background:none;border:0;color:#3a4075;font:700 22px var(--fb);letter-spacing:.3em;padding:8px 24px;cursor:pointer}
+.hostmenu button{pointer-events:auto;background:none;border:0;color:#4a3a66;font:700 22px var(--fb);letter-spacing:.3em;padding:8px 24px;cursor:pointer}
 .drawer{position:fixed;inset:0;background:#000c;display:flex;align-items:flex-end;justify-content:center;z-index:5}
 .drawer .card{width:100%;max-width:520px;border-radius:22px 22px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
 .vote li .arrow{color:var(--lamp)}
 details summary{cursor:pointer;color:var(--mute);font-size:15px;padding:4px 0}
 .rules p{margin:6px 0;font-size:15px}
+
+
+/* Tema: gotico e giocoso, a cavallo tra Halloween e Natale. Nero, osso, zucca; cuciture tratteggiate; righe bianche e nere. */
+h1,h2,h3{font-family:var(--fd);font-weight:400;letter-spacing:.01em}
+h1{font-size:64px;line-height:.92}h1 em{font:italic 400 .42em var(--fa);color:var(--lamp);letter-spacing:0}
+h2{font-size:34px}h3{font-size:24px}
+.scene{width:100%;height:auto;display:block;margin-top:-4px}
+.stripes{height:12px;margin:0 -16px;background:repeating-linear-gradient(90deg,var(--ink) 0 12px,#000 12px 24px);border-block:2px solid var(--ink)}
+.home{padding-top:4vh;gap:18px}
+.btn{border-radius:12px;font-family:var(--fb);outline:2px dashed #1a0a0299;outline-offset:-6px}
+.btn.ghost{outline:2px dashed var(--line);border-color:#5a4a72}
+.btn.red{outline-color:#1f090499}
+.card{border:2px solid var(--line);border-radius:16px;outline:1.5px dashed #54456a;outline-offset:-8px;padding:20px}
+.plist li{border:1.5px dashed #54456a;border-radius:10px}
+.plist li.cur{border:2px solid var(--lamp)}
+.pick{border-style:dashed;border-width:2px;font-family:var(--fb)}
+.pick.sel{border-style:solid}
+.table{border:2px dashed #6b5a85}
+.table .seat{background:#0c0a12;border-color:#54456a}
+.code{font-family:var(--fd);font-weight:400;font-size:66px;text-shadow:0 0 22px #f26a1b66}
+.say{font:400 26px/1.25 var(--fa)}
+.bar{height:12px;border:1.5px solid var(--ink);background:#000}
+.bar i{background:repeating-linear-gradient(-45deg,var(--wolf) 0 9px,var(--ink) 9px 18px)}
+.rolecard{background:repeating-linear-gradient(90deg,#ffffff0b 0 2px,transparent 2px 16px),linear-gradient(160deg,#1f1530,#0b0810);border:2px dashed #6b5a85;outline:2px solid #0c0a12;outline-offset:-8px}
+.rolecard.wolf{border-color:var(--wolf)}
+.rolecard .rn{font:400 48px var(--fd)}
+.chip{font-family:var(--fb)}
+.chip.ok{background:#173a26;color:#9fe0b6}.chip.dead{background:#43161d;color:#f3a3ad}
+details summary{color:var(--mute)}
 </style>
 
 <script>
@@ -532,7 +561,7 @@ function rulesHTML(){return '<div class="card rules"><h3>Regole in breve</h3>'+
  '<p><b>Vittoria.</b> I contadini vincono se muoiono tutti i lupi. I lupi vincono quando sono pari o più dei vivi.</p></div>'}
 
 function vHome(){
- return '<div class="home"><div><h1>Lupus<br><em>in</em> Tabula</h1><p class="mute" style="margin-top:10px">Il villaggio dorme. Un telefono parla per tutti.</p></div>'+
+ return '<div class="home"><svg class="scene" viewBox="0 0 360 158" aria-hidden="true" focusable="false"><circle cx="262" cy="64" r="52" fill="none" stroke="#f26a1b" stroke-width="1.5" stroke-dasharray="2 6" opacity=".6"/><circle cx="262" cy="64" r="44" fill="#f26a1b"/><circle cx="248" cy="52" r="7" fill="#d9560f"/><circle cx="276" cy="80" r="9" fill="#d9560f"/><circle cx="272" cy="44" r="4" fill="#d9560f"/><g fill="#0c0a12" stroke="#f1ecde" stroke-width="1.2" stroke-linejoin="round"><path d="M236 58c6-9 13-7 16 2 3-9 10-11 16-2-6-1-10 2-16 9-6-7-10-10-16-9z"/><path d="M60 34c5-7 11-5 13 2 3-7 9-9 13-2-5-1-8 1-13 7-5-6-8-8-13-7z"/><path d="M120 58c4-5 8-4 10 1 2-5 7-6 10-1-4 0-6 1-10 5-4-4-6-6-10-5z"/></g><g fill="#f1ecde"><circle cx="30" cy="22" r="1.4"/><circle cx="150" cy="18" r="1.2"/><circle cx="190" cy="40" r="1.4"/><circle cx="330" cy="28" r="1.2"/><circle cx="104" cy="92" r="1.1"/></g><g fill="none" stroke="#f1ecde" stroke-width="1.5" stroke-linecap="round"><path d="M10 150C12 130 5 118 13 100M13 114C21 106 23 98 19 90M11 126C3 120 1 112 5 106"/><path d="M236 150C232 128 242 116 234 94M236 112C246 108 250 100 248 92M235 126C226 122 222 114 224 106"/></g><g fill="#0c0a12" stroke="#f1ecde" stroke-width="1.5" stroke-linejoin="round"><path d="M26 150l3-38 18-27 21 25-2 40z"/><path d="M92 150l2-50 12-32 12 32 4 50z"/><path d="M150 150v-30l22-22 24 26v26z"/><path d="M180 104v-14h8v20"/><path d="M296 150v-32l18-22 24 24v30z"/></g><g fill="#f26a1b"><rect x="42" y="118" width="8" height="10" rx="1"/><rect x="103" y="104" width="6" height="9" rx="1"/><rect x="168" y="124" width="9" height="9" rx="1"/><rect x="312" y="122" width="8" height="10" rx="1"/></g><path d="M0 151H360" stroke="#f1ecde" stroke-width="1.5" stroke-dasharray="6 5"/></svg><div class="stripes"></div><div><h1>Lupus <em>in</em> Tabula</h1><p class="mute" style="margin-top:10px">Il villaggio dorme. Un telefono parla per tutti.</p></div>'+
  '<label>Il tuo nome<input id="inName" maxlength="14" autocomplete="off" value="'+esc(ui.name)+'"></label>'+
  '<button class="btn" data-a="create"'+(ui.busy?' disabled':'')+'>Crea una partita</button>'+
  '<div class="or">oppure entra con il codice</div>'+
@@ -605,7 +634,7 @@ function vNight(){
    inner='<h2>Gli spiriti dicono</h2><div class="card"><p class="say">'+esc(note?note.text:'Silenzio.')+'</p></div><p class="mute" style="text-align:center">Aspetta il comando.</p>';
   }
  }
- const host=isHost&&ui.hostLine?'<p class="say" style="color:#4a5190">'+esc(ui.hostLine)+'</p>':'';
+ const host=isHost&&ui.hostLine?'<p class="say" style="color:#5a4a78">'+esc(ui.hostLine)+'</p>':'';
  return '<div class="night">'+(inner?'<div class="stack">'+inner+'</div>':'<p class="dim">Notte '+room.day+'</p>')+host+'</div>';
 }
 function vDay(){
