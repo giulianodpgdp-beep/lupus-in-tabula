@@ -940,7 +940,6 @@ function vHome(){
  const sc=s=>s;
  return '<div class="home">'+HOMESCENE+'<div class="stripes"></div><div style="text-align:center"><h1>Lupus <em>in</em> Tabula</h1></div>'+
  '<div class="chips"><span>6–20 giocatori</span><span>5 ruoli</span><span>Un telefono a testa</span></div>'+
- '<div class="tip"><b>Consiglio del narratore</b><span>'+esc(TIP)+'</span></div>'+
  '<label>Il tuo nome<input id="inName" maxlength="14" autocomplete="off" value="'+esc(ui.name)+'"></label>'+
  '<button class="btn" data-a="create"'+(ui.busy?' disabled':'')+'>Crea una partita</button>'+
  '<div class="row"><input id="inCode" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="CODICE" value="'+esc(ui.code)+'" style="text-transform:uppercase;letter-spacing:.2em;text-align:center"><button class="btn ghost" data-a="join"'+(ui.busy?' disabled':'')+'>Entra</button></div>'+
