@@ -174,6 +174,11 @@ h1{font-size:50px}h2{font-size:27px}h3{font-size:21px}
 .count .nn{font:400 54px/1 var(--fd);color:var(--ink)}
 .count .tt{font:700 14px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .ok{color:var(--vill)}
+.bite{position:fixed;inset:0;z-index:300;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:radial-gradient(circle,rgba(110,0,12,.35),rgba(60,0,8,.94));animation:bite 4.8s ease both}
+.bite h1{font:400 64px/1 var(--fd);color:#ffd9d0;text-shadow:0 0 30px #e03a4e,0 4px 0 #000;margin:0;animation:shake .5s linear 3}
+.bite p{font:italic 400 20px var(--fa);color:#f1ecde;margin:0}
+@keyframes bite{0%{opacity:0}6%{opacity:1}78%{opacity:1}100%{opacity:0}}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-4px,-3px)}}
 
 #bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:#000}
 #bg svg{position:absolute;inset:0;width:100%;height:100%}
@@ -247,6 +252,62 @@ function transHTML(k){
  const day=k==='day';
  return '<div class="trans" style="--tg:'+(day?'#f2b13a':'#f26a1b')+'">'+forestSVG(day)+'<div class="tx"><h1>'+(day?'Sorge il giorno':'Cala la notte')+'</h1><p>'+(day?'Il villaggio si risveglia…':'Il villaggio si addormenta…')+'</p></div></div>';
 }
+
+/* effetti: grido e lupi che sbranano (sintetizzati, nessun file) */
+function ctxA(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx}
+function biteSound(c,dest,t){
+ const out=c.createGain();out.gain.value=0.9;out.connect(dest);
+ const nb=c.createBuffer(1,Math.floor(c.sampleRate*1.5),c.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const env=(g,t0,a,hold,r,v)=>{g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+a);g.gain.setValueAtTime(v,t0+a+hold);g.gain.exponentialRampToValueAtTime(0.001,t0+a+hold+r)};
+ /* grido */
+ const o=c.createOscillator();o.type='sawtooth';
+ o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(1500,t+0.25);o.frequency.exponentialRampToValueAtTime(950,t+1.4);
+ const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=9;lg.gain.value=70;lfo.connect(lg);lg.connect(o.frequency);
+ const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1500;bp.Q.value=0.7;
+ const g=c.createGain();env(g,t,0.05,0.95,0.4,0.55);
+ o.connect(bp);bp.connect(g);g.connect(out);o.start(t);o.stop(t+1.6);lfo.start(t);lfo.stop(t+1.6);
+ const sn=c.createBufferSource();sn.buffer=nb;const sf=c.createBiquadFilter();sf.type='highpass';sf.frequency.value=2500;const sg=c.createGain();env(sg,t,0.05,0.8,0.5,0.18);
+ sn.connect(sf);sf.connect(sg);sg.connect(out);sn.start(t);sn.stop(t+1.5);
+ /* lupi: ringhio, morsi, ululato */
+ const t2=t+1.4;
+ [85,118].forEach((fr,k)=>{
+  const w=c.createOscillator();w.type='sawtooth';w.frequency.value=fr;
+  const am=c.createOscillator(),ag=c.createGain();am.frequency.value=24+k*7;ag.gain.value=0.5;
+  const mg=c.createGain();mg.gain.value=0.5;am.connect(ag);ag.connect(mg.gain);
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;
+  const eg=c.createGain();env(eg,t2+k*0.3,0.3,1.9,0.7,0.5);
+  w.connect(mg);mg.connect(lp);lp.connect(eg);eg.connect(out);
+  w.start(t2+k*0.3);w.stop(t2+k*0.3+3.2);am.start(t2+k*0.3);am.stop(t2+k*0.3+3.2);
+ });
+ for(let i=0;i<9;i++){
+  const ts=t2+0.1+i*0.38+Math.random()*0.18,d=0.12+Math.random()*0.2;
+  const b=c.createBufferSource();b.buffer=nb;
+  const f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=500+Math.random()*1500;f.Q.value=1.4;
+  const bg=c.createGain();env(bg,ts,0.015,d*0.5,d*0.6,0.55);
+  b.connect(f);f.connect(bg);bg.connect(out);b.start(ts,Math.random()*0.5);b.stop(ts+d+0.1);
+ }
+ const th=t2+2.1,h=c.createOscillator();h.type='sine';
+ h.frequency.setValueAtTime(330,th);h.frequency.exponentialRampToValueAtTime(720,th+0.9);h.frequency.exponentialRampToValueAtTime(480,th+2.1);
+ const hl=c.createOscillator(),hg=c.createGain();hl.frequency.value=6;hg.gain.value=14;hl.connect(hg);hg.connect(h.frequency);
+ const hv=c.createGain();env(hv,th,0.5,1.0,0.8,0.3);
+ h.connect(hv);hv.connect(out);h.start(th);h.stop(th+2.5);hl.start(th);hl.stop(th+2.5);
+ return 5.4;
+}
+function bite(){
+ try{const c=ctxA();biteSound(c,c.destination,c.currentTime+0.05)}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate([250,80,250,80,700])}catch(e){}
+ const d=document.createElement('div');d.className='bite';d.innerHTML='<h1>Sbranato!</h1><p>I lupi ti hanno trovato.</p>';
+ document.body.appendChild(d);setTimeout(()=>d.remove(),5000);
+}
+let lastAlive=null;
+function checkBite(){
+ const m=me();
+ if(!m||!room||!m.role){lastAlive=null;return}
+ if(lastAlive===true&&m.alive===false&&(room.phase==='night'||room.nightDead===pid))bite();
+ lastAlive=m.alive;
+}
+['click','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{try{ctxA()}catch(e){}},{passive:true}));
+window.__biteSound=biteSound;window.__bite=bite;
 /* musichetta */
 let actx=null;
 function jingle(kind,T){
@@ -914,7 +975,7 @@ function setBg(k){
  el.className=k;document.body.classList.toggle('hasbg',!!k);el.innerHTML=k?forestSVG(k==='day'):'';el.style.display=k?'block':'none';
 }
 function render(){
- cue();
+ cue();checkBite();
  const sel=document.activeElement;
  if(sel&&sel.tagName==='SELECT'&&app.contains(sel)){pendingRender=false;return}
  let h;
