@@ -154,7 +154,7 @@ const SAY={
  medium:['Medium, apri gli occhi e guarda il telefono.','Medium, chiudi gli occhi.'],
  wake:'Il villaggio si risveglia. Tutti aprono gli occhi.'
 };
-const DEF={roleSec:20,gapSec:3,discussSec:0,voteSec:0,runoffSec:0,narrate:true,rate:1};
+const DEF={roleSec:20,gapSec:3,discussSec:0,voteSec:0,runoffSec:0,narrate:true,rate:0.95,pitch:0.5};
 const sec=a=>a.map(v=>[v,v+' s']);
 const OPTS={
  roleSec:sec([10,15,20,30,45,60]),gapSec:sec([2,3,5,8]),
@@ -162,9 +162,10 @@ const OPTS={
  voteSec:[[0,'Nessun limite']].concat(sec([10,20,30])),
  runoffSec:[[0,'Nessun limite']].concat(sec([20,30,60])),
  narrate:[[true,'Sì, parla il telefono'],[false,'No, leggo io il testo']],
- rate:[[0.85,'Lenta'],[1,'Normale'],[1.15,'Veloce']]
+ rate:[[0.85,'Lenta'],[0.95,'Calma'],[1,'Normale'],[1.15,'Veloce']],
+ pitch:[[0.3,'Cavernosa'],[0.5,'Molto profonda'],[0.7,'Profonda'],[1,'Normale']]
 };
-const LABELS={roleSec:'Tempo per ogni ruolo di notte',gapSec:'Pausa tra un ruolo e l’altro',discussSec:'Discussione di giorno',voteSec:'Tempo per votare (a testa)',runoffSec:'Tempo del ballottaggio',narrate:'Voce del narratore',rate:'Velocità della voce'};
+const LABELS={roleSec:'Tempo per ogni ruolo di notte',gapSec:'Pausa tra un ruolo e l’altro',discussSec:'Discussione di giorno',voteSec:'Tempo per votare (a testa)',runoffSec:'Tempo del ballottaggio',narrate:'Voce del narratore',rate:'Velocità della voce',pitch:'Tono della voce'};
 
 let db=null,tts=null,code=null,isHost=false,room=null,R=null,P={},wq=Promise.resolve();
 let pid=lg('pid')||('p'+rnd());ls('pid',pid);
@@ -354,11 +355,11 @@ async function say(text,T){
  if(S.narrate&&haveVoice()){
   ui.hostLine='';sched();
   try{
-   if(tts){await Promise.race([tts.speak(text,{language:'it',rate:S.rate}),slp(20000,T)]);chk();return}
+   if(tts){await Promise.race([tts.speak(text,{language:'it',rate:S.rate||0.95}),slp(20000,T)]);chk();return}
   }catch(e){if(e==='abort')throw e}
   try{
    if('speechSynthesis' in window){
-    await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='it-IT';u.rate=S.rate;try{const v=speechSynthesis.getVoices().find(x=>/^it/i.test(x.lang));if(v)u.voice=v}catch(e){}u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,Math.max(5000,text.length*140+3000))});
+    await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='it-IT';u.rate=S.rate||0.95;u.pitch=S.pitch||0.5;try{const vs=speechSynthesis.getVoices().filter(x=>/^it/i.test(x.lang));const v=vs.find(x=>/luca|cosimo|diego|paolo|giorgio|davide|male|uomo|maschi/i.test(x.name))||vs[0];if(v)u.voice=v}catch(e){}u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,Math.max(5000,text.length*140+3000))});
     chk();return
    }
   }catch(e){}
@@ -582,7 +583,7 @@ function vLobby(){
   playersList({extra:(id,i)=>isHost?'<button class="btn ghost sm" data-a="up" data-v="'+id+'"'+(i===0?' disabled':'')+' aria-label="Su">&uarr;</button><button class="btn ghost sm" data-a="down" data-v="'+id+'"'+(i===n-1?' disabled':'')+' aria-label="Giù">&darr;</button>'+(id!==pid?'<button class="btn ghost sm" data-a="kick" data-v="'+id+'" aria-label="Rimuovi">&times;</button>':''):''})+'</div>';
  if(isHost){
   const w=n>=6?wolvesFor(n):0;
-  h+='<div class="card"><h3>Tempi e voce</h3>'+['roleSec','gapSec','discussSec','voteSec','runoffSec','narrate','rate'].map(k=>selectHTML(k,S[k])).join('')+
+  h+='<div class="card"><h3>Tempi e voce</h3>'+['roleSec','gapSec','discussSec','voteSec','runoffSec','narrate','rate','pitch'].map(k=>selectHTML(k,S[k])).join('')+
    '<button class="btn ghost" data-a="testvoice">Prova la voce</button>'+
    (haveVoice()?'':'<p class="small mute">La voce non è disponibile su questo telefono: il testo comparirà sul tuo schermo e lo leggi tu.</p>')+'</div>';
   h+='<p class="small mute">'+(n>=6?'Con '+n+' giocatori: '+w+' lupi, veggente, guardia del corpo, medium e '+(n-w-3)+' contadin'+(n-w-3===1?'o':'i')+'.':'Servono almeno 6 giocatori.')+'</p>';
