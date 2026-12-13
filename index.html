@@ -174,6 +174,20 @@ h1{font-size:50px}h2{font-size:27px}h3{font-size:21px}
 .count .nn{font:400 54px/1 var(--fd);color:var(--ink)}
 .count .tt{font:700 14px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .ok{color:var(--vill)}
+
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:#000}
+#bg svg{position:absolute;inset:0;width:100%;height:100%}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,4,8,.18),rgba(5,4,8,.55))}
+#bg.day::after{background:linear-gradient(180deg,rgba(12,10,18,.38),rgba(12,10,18,.72))}
+#app{position:relative;z-index:1}
+body.night{background:#000}
+.night .dim{color:#8a7aa8;text-shadow:0 2px 8px #000}
+.night .say{color:#cfc6e6;text-shadow:0 2px 8px #000}
+body.hasbg #app .mute{color:#d9d2ea;text-shadow:0 1px 6px #000,0 0 3px #000}
+#bg .mo{animation:sway 6s ease-in-out infinite alternate;transform-origin:50% 100%}
+#bg .bat{animation:fly 7s linear infinite}
+#bg .fog{animation:drift 9s ease-in-out infinite alternate}
+#bg .eye{animation:blink 3.2s infinite}
 </style>
 
 <script>
@@ -892,12 +906,19 @@ function hostMenu(){
   '<button class="btn ghost" data-a="testvoice">Prova la voce</button><button class="btn red" data-a="abort">Interrompi e torna alla lobby</button><button class="btn ghost" data-a="menu">Chiudi</button></div></div>';
  return h;
 }
+let bgKind='';
+function setBg(k){
+ if(k===bgKind)return;bgKind=k;
+ let el=document.getElementById('bg');
+ if(!el){el=document.createElement('div');el.id='bg';document.body.insertBefore(el,document.body.firstChild)}
+ el.className=k;document.body.classList.toggle('hasbg',!!k);el.innerHTML=k?forestSVG(k==='day'):'';el.style.display=k?'block':'none';
+}
 function render(){
  cue();
  const sel=document.activeElement;
  if(sel&&sel.tagName==='SELECT'&&app.contains(sel)){pendingRender=false;return}
  let h;
- if(!code||!room){document.body.classList.remove('night');h=vHome()}
+ if(!code||!room){document.body.classList.remove('night');setBg('');h=vHome()}
  else{
   const ph=room.phase;
   if(ph!=='night')document.body.classList.remove('night');
@@ -907,6 +928,7 @@ function render(){
   else{
   h=({lobby:vLobby,reveal:vReveal,night:vNight,day:vDay,vote:vVote,runoff:vRunoff,result:vResult,end:vEnd}[ph]||vLobby)();
   h+=hostMenu();}
+  setBg(ph==='night'?'night':(ph==='day'||ph==='vote'||ph==='runoff'||ph==='result')?'day':'');
  }
  if(h===lastHTML){tickCd();return}
  lastHTML=h;app.innerHTML=h;tickCd();
