@@ -475,7 +475,7 @@ const SAY={
  medium:['Medium, apri gli occhi e guarda il telefono.','Medium, chiudi gli occhi.'],
  wake:'Il villaggio si risveglia. Tutti aprono gli occhi.'
 };
-const DEF={roleSec:20,gapSec:3,discussSec:0,voteSec:0,runoffSec:0,narrate:true,rate:0.95,pitch:0.5};
+const DEF={roleSec:20,gapSec:3,discussSec:0,voteSec:0,runoffSec:0,narrate:true,rate:0.92,pitch:0.8,voice:''};
 const sec=a=>a.map(v=>[v,v+' s']);
 const OPTS={
  roleSec:sec([10,15,20,30,45,60]),gapSec:sec([2,3,5,8]),
@@ -484,9 +484,9 @@ const OPTS={
  runoffSec:[[0,'Nessun limite']].concat(sec([20,30,60])),
  narrate:[[true,'Sì, parla il telefono'],[false,'No, leggo io il testo']],
  rate:[[0.85,'Lenta'],[0.95,'Calma'],[1,'Normale'],[1.15,'Veloce']],
- pitch:[[0.3,'Cavernosa'],[0.5,'Molto profonda'],[0.7,'Profonda'],[1,'Normale']]
+ pitch:[[0.6,'Molto profonda'],[0.8,'Profonda'],[0.9,'Un po’ profonda'],[1,'Normale']]
 };
-const LABELS={roleSec:'Tempo per ogni ruolo di notte',gapSec:'Pausa tra un ruolo e l’altro',discussSec:'Discussione di giorno',voteSec:'Tempo per votare (a testa)',runoffSec:'Tempo del ballottaggio',narrate:'Voce del narratore',rate:'Velocità della voce',pitch:'Tono della voce'};
+const LABELS={roleSec:'Tempo per ogni ruolo di notte',gapSec:'Pausa tra un ruolo e l’altro',discussSec:'Discussione di giorno',voteSec:'Tempo per votare (a testa)',runoffSec:'Tempo del ballottaggio',narrate:'Voce del narratore',rate:'Velocità della voce',pitch:'Tono della voce',voice:'Voce del telefono'};
 
 let db=null,tts=null,code=null,isHost=false,room=null,R=null,P={},wq=Promise.resolve();
 let pid=lg('pid')||('p'+rnd());ls('pid',pid);
@@ -668,6 +668,17 @@ function resumeHost(){
 
 /* ---------- voce ---------- */
 function haveVoice(){return !!tts||('speechSynthesis' in window)}
+function itVoices(){try{return speechSynthesis.getVoices().filter(x=>/^it/i.test(x.lang))}catch(e){return []}}
+function voiceScore(v){const n=v.name+' '+v.voiceURI;let sc=0;
+ if(/natural|neural|online|enhanced|premium|wavenet|studio/i.test(n))sc+=5;
+ if(/google/i.test(n))sc+=3;
+ if(v.localService===false)sc+=2;
+ if(/compact|espeak|robot/i.test(n))sc-=4;
+ if(/luca|cosimo|diego|paolo|giorgio|davide|riccardo|male|uomo|maschi/i.test(n))sc+=2;
+ if(/it[-_]IT/i.test(v.lang))sc+=1;return sc}
+function pickVoice(name){const vs=itVoices();if(!vs.length)return null;
+ if(name){const f=vs.find(v=>v.name===name);if(f)return f}
+ return vs.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0]}
 async function say(text,T){
  const S=(R&&R.settings)||DEF;
  const chk=()=>{if(T!==undefined&&T!==runTok)throw 'abort'};
@@ -680,10 +691,15 @@ async function say(text,T){
   }catch(e){if(e==='abort')throw e}
   try{
    if('speechSynthesis' in window){
-    await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='it-IT';u.rate=S.rate||0.95;u.pitch=S.pitch||0.5;try{const vs=speechSynthesis.getVoices().filter(x=>/^it/i.test(x.lang));const v=vs.find(x=>/luca|cosimo|diego|paolo|giorgio|davide|male|uomo|maschi/i.test(x.name))||vs[0];if(v)u.voice=v}catch(e){}u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,Math.max(5000,text.length*140+3000))});
+    const parts=text.split(/(?<=[.!?])\s+/).filter(Boolean);
+    for(const part of parts){
+     await new Promise(res=>{const u=new SpeechSynthesisUtterance(part);u.lang='it-IT';u.rate=S.rate||0.92;u.pitch=S.pitch||0.8;const v=pickVoice(S.voice);if(v)u.voice=v;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,Math.max(4000,part.length*150+2500))});
+     chk();await slp(220,T);
+    }
+    speechSynthesis.cancel();
     chk();return
    }
-  }catch(e){}
+  }catch(e){if(e==='abort')throw e}
   await slp(est,T);return
  }
  ui.hostLine=text;sched();
@@ -956,9 +972,14 @@ function deckHTML(n){
  const items=[['lupo',w,1],['veggente',1,0],['guardia',1,0],['medium',1,0],['contadino',cn,0]];
  return '<div class="card deck">'+items.map(i=>'<div class="rl"><div class="ic'+(i[2]?' w':'')+'">'+ART[i[0]]+'<span class="bd">'+i[1]+'</span></div><span style="color:'+(i[2]?'var(--wolf)':'var(--ink)')+'">'+esc(ROLES[i[0]].n.replace('Guardia del corpo','Guardia'))+'</span></div>').join('')+'</div>';
 }
+function voiceSelect(cur){
+ const vs=itVoices();if(!vs.length)return '';
+ const best=pickVoice('');
+ return '<label>'+LABELS.voice+'<select data-s="voice"><option value="">Automatica'+(best?' ('+esc(best.name)+')':'')+'</option>'+vs.map(v=>'<option value="'+esc(v.name)+'"'+(cur===v.name?' selected':'')+'>'+esc(v.name)+(v.localService===false?' · online':'')+'</option>').join('')+'</select></label>';
+}
 function settingsDrawer(){
  const S=room.settings,o=ordered();const nb=o.filter(id=>P[id].bot).length;
- return '<div class="drawer" data-a="settings"><div class="card" data-a="stop" style="max-height:88dvh;overflow:auto"><h3>Tempi e voce</h3>'+['roleSec','gapSec','discussSec','voteSec','runoffSec','narrate','rate','pitch'].map(k=>selectHTML(k,S[k])).join('')+
+ return '<div class="drawer" data-a="settings"><div class="card" data-a="stop" style="max-height:88dvh;overflow:auto"><h3>Tempi e voce</h3>'+['roleSec','gapSec','discussSec','voteSec','runoffSec','narrate','rate','pitch'].map(k=>selectHTML(k,S[k])).join('')+voiceSelect(S.voice)+
   '<button class="btn ghost" data-a="testvoice">Prova la voce</button>'+(haveVoice()?'':'<p class="small mute">La voce non è disponibile su questo telefono: il testo comparirà sul tuo schermo.</p>')+
   '<h3 style="margin-top:6px">Partita di prova</h3><p class="small mute">Giochi da solo con finti giocatori che agiscono a caso. Scegli tu il ruolo da provare.</p>'+
   '<button class="btn ghost" data-a="addbots">Aggiungi finti giocatori (fino a 8)</button>'+(nb?'<button class="btn ghost" data-a="rmbots">Togli i finti giocatori</button><label>Il tuo ruolo nella prova<select data-s="testRole"><option value="">A sorte</option>'+Object.keys(ROLES).map(k=>'<option value="'+k+'"'+(room.testRole===k?' selected':'')+'>'+ROLES[k].n+'</option>').join('')+'</select></label>':'')+
@@ -1137,6 +1158,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  const k=e.target.dataset&&e.target.dataset.s;if(!k||!isHost)return;
  let v=e.target.value;if(k==='testRole'){hset({testRole:v});e.target.blur();return}
+ if(k==='voice'){hset({settings:Object.assign({},R.settings,{voice:v})});e.target.blur();return}
  if(k==='narrate')v=v==='true';else v=parseFloat(v);
  hset({settings:Object.assign({},R.settings,{[k]:v})});e.target.blur();
 });
