@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lupus in Tabula</title>
+<meta name="description" content="Lupus in Tabula per telefoni: ognuno gioca dal proprio cellulare e un telefono fa da narratore con la voce.">
+<meta name="theme-color" content="#0e1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lupus">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Un solo mondo visivo: notte. Layout a colonna unica pensato per il telefono, tavolo rotondo come motivo. */
+:root{--bg:#0e1020;--bg2:#171b36;--line:#2b3160;--ink:#efe7d2;--mute:#9298ba;--lamp:#f0b54a;--lamp-ink:#1b1405;--wolf:#e0644a;--vill:#7fbf91;--deep:#04050a;--fd:'Fraunces',Georgia,serif;--fb:'Figtree',system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--fb);-webkit-tap-highlight-color:transparent}
+body.night{background:var(--deep)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<style>
+#app{min-height:100%;display:flex;flex-direction:column;gap:16px;padding:max(18px,env(safe-area-inset-top)) 16px calc(68px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto}
+h1,h2,h3{font-family:var(--fd);font-weight:700;margin:0;text-wrap:balance;line-height:1.1}
+h1{font-size:46px;letter-spacing:-.01em}h1 em{font-weight:500;color:var(--lamp)}
+h2{font-size:28px}h3{font-size:19px}
+p{margin:0}.mute{color:var(--mute)}.small{font-size:14px}
+.btn{appearance:none;border:0;border-radius:14px;background:var(--lamp);color:var(--lamp-ink);font:700 17px var(--fb);padding:15px 18px;width:100%;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.sm{width:auto;padding:9px 13px;font-size:14px;border-radius:10px}
+.btn.red{background:var(--wolf);color:#1f0904}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.link{background:none;border:0;color:var(--mute);font:500 15px var(--fb);text-decoration:underline;cursor:pointer;padding:8px}
+input,select{font:500 17px var(--fb);color:var(--ink);background:var(--bg2);border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;width:100%}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute)}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.row>.btn{flex:0 0 auto;width:auto}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.home{display:flex;flex-direction:column;gap:18px;padding-top:8vh}
+.or{text-align:center;color:var(--mute);font-size:14px}
+.err{color:var(--wolf);font-size:15px}
+.code{font:700 54px/1 var(--fd);letter-spacing:.14em;color:var(--lamp);text-align:center}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.chip{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--line);color:var(--ink)}
+.chip.dead{background:#3a2020;color:#e9a99c}.chip.ok{background:#1f3a2a;color:#a7dbb5}.chip.me{background:var(--lamp);color:var(--lamp-ink)}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.plist li{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.plist .n{font:700 15px var(--fd);color:var(--mute);width:22px}
+.plist .nm{flex:1;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plist li.dead .nm{text-decoration:line-through;color:var(--mute)}
+.plist li.cur{border-color:var(--lamp)}
+.table{position:relative;width:min(100%,300px);aspect-ratio:1;margin:4px auto;border-radius:50%;background:radial-gradient(circle,#232850 0,#151937 70%);border:1px solid var(--line)}
+.table .seat{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--fb);background:var(--bg);border:2px solid var(--line);color:var(--ink)}
+.table .seat.dead{opacity:.35;text-decoration:line-through}.table .seat.cur{border-color:var(--lamp);color:var(--lamp)}.table .seat.me{background:var(--lamp);color:var(--lamp-ink);border-color:var(--lamp)}
+.table .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mute);padding:30%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{appearance:none;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:14px;padding:14px 10px;font:500 17px var(--fb);cursor:pointer;display:flex;flex-direction:column;gap:4px;align-items:center;min-height:56px;justify-content:center}
+.pick.sel{border-color:var(--lamp);background:#2a2610;color:var(--lamp)}
+.pick small{font-size:11px;color:var(--wolf);font-weight:700;letter-spacing:.03em}
+.pick:disabled{opacity:.45}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;width:100%;background:var(--lamp);transition:width .5s linear}
+.night{flex:1;display:flex;flex-direction:column;gap:16px;justify-content:center;min-height:70vh}
+.night .dim{text-align:center;color:#20254a;font:italic 500 18px var(--fd)}
+.say{font:500 26px/1.25 var(--fd);text-align:center;color:var(--ink)}
+.rolecard{border-radius:22px;padding:26px 20px;text-align:center;display:flex;flex-direction:column;gap:12px;min-height:240px;justify-content:center;border:1.5px solid var(--line);background:linear-gradient(160deg,#1c2146,#12152e);cursor:pointer}
+.rolecard.wolf{border-color:var(--wolf)}.rolecard .rn{font:700 40px var(--fd)}.rolecard.wolf .rn{color:var(--wolf)}
+.hostmenu{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding-bottom:max(6px,env(safe-area-inset-bottom));pointer-events:none}
+.hostmenu button{pointer-events:auto;background:none;border:0;color:#3a4075;font:700 22px var(--fb);letter-spacing:.3em;padding:8px 24px;cursor:pointer}
+.drawer{position:fixed;inset:0;background:#000c;display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.drawer .card{width:100%;max-width:520px;border-radius:22px 22px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.vote li .arrow{color:var(--lamp)}
+details summary{cursor:pointer;color:var(--mute);font-size:15px;padding:4px 0}
+.rules p{margin:6px 0;font-size:15px}
+</style>
+
+<script>
+//#PURE
+function wolvesFor(n){return n<=8?2:n<=12?3:4}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function buildRoles(n){const r=[];for(let i=0;i<wolvesFor(n);i++)r.push('lupo');r.push('veggente','guardia','medium');while(r.length<n)r.push('contadino');return shuffle(r)}
+function firstAliveRight(order,alive,startId){const n=order.length,i=order.indexOf(startId);for(let k=1;k<=n;k++){const id=order[(i+k)%n];if(alive.has(id))return id}return null}
+function voteOrderFrom(order,alive,startId){const f=firstAliveRight(order,alive,startId);if(f==null)return[];const i=order.indexOf(f),n=order.length,out=[];for(let k=0;k<n;k++){const id=order[(i+k)%n];if(alive.has(id))out.push(id)}return out}
+function runoffCandidates(tally){const a=Object.entries(tally).filter(e=>e[1]>0).sort((x,y)=>y[1]-x[1]);if(a.length<=1)return a.map(e=>e[0]);const top=a[0][1],tops=a.filter(e=>e[1]===top);if(tops.length>=2)return tops.map(e=>e[0]);const sec=a[1][1];return[a[0][0]].concat(a.filter(e=>e[1]===sec).map(e=>e[0]))}
+function winnerOf(ps){const al=ps.filter(p=>p.alive),w=al.filter(p=>p.role==='lupo').length,o=al.length-w;if(w===0)return'villaggio';if(w>=o)return'lupi';return null}
+//#ENDPURE
+</script>
+
+<script>
+(function(){
+'use strict';
+const $=(s,r)=>(r||document).querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=()=>Math.random().toString(36).slice(2,10);
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+const mem={};
+const lg=k=>{try{return localStorage.getItem('lupus.'+k)}catch(e){return mem[k]||null}};
+const ls=(k,v)=>{try{localStorage.setItem('lupus.'+k,v)}catch(e){mem[k]=v}};
+
+const ROLES={
+ lupo:{n:'Lupo',d:'Di notte, insieme agli altri lupi, scegli chi sbranare. Di giorno fingi di essere un contadino.'},
+ contadino:{n:'Contadino',d:'Non hai poteri. Ascolta, ragiona e vota con cura.'},
+ veggente:{n:'Veggente',d:'Ogni notte scegli un giocatore e scopri se è un lupo.'},
+ guardia:{n:'Guardia del corpo',d:'Ogni notte proteggi un giocatore, anche te stesso e anche lo stesso di ieri. Se i lupi scelgono lui, si salva.'},
+ medium:{n:'Medium',d:'Ogni notte scopri se l’ultimo giocatore eliminato dal voto era un lupo.'}
+};
+const STEPS=['guardia','lupi','veggente','medium'];
+const STEPROLE={guardia:'guardia',lupi:'lupo',veggente:'veggente',medium:'medium'};
+const SAY={
+ sleep:'Il villaggio si addormenta. Tutti chiudono gli occhi.',
+ guardia:['Guardia del corpo, apri gli occhi. Scegli chi proteggere.','Guardia del corpo, chiudi gli occhi.'],
+ lupi:['Lupi, aprite gli occhi. Scegliete la vostra vittima.','Lupi, chiudete gli occhi.'],
+ veggente:['Veggente, apri gli occhi. Scegli chi osservare.','Veggente, chiudi gli occhi.'],
+ medium:['Medium, apri gli occhi e guarda il telefono.','Medium, chiudi gli occhi.'],
+ wake:'Il villaggio si risveglia. Tutti aprono gli occhi.'
+};
+const DEF={roleSec:20,gapSec:3,discussSec:0,voteSec:0,runoffSec:0,narrate:true,rate:1};
+const sec=a=>a.map(v=>[v,v+' s']);
+const OPTS={
+ roleSec:sec([10,15,20,30,45,60]),gapSec:sec([2,3,5,8]),
+ discussSec:[[0,'Nessun limite'],[60,'1 min'],[120,'2 min'],[180,'3 min'],[300,'5 min']],
+ voteSec:[[0,'Nessun limite']].concat(sec([10,20,30])),
+ runoffSec:[[0,'Nessun limite']].concat(sec([20,30,60])),
+ narrate:[[true,'Sì, parla il telefono'],[false,'No, leggo io il testo']],
+ rate:[[0.85,'Lenta'],[1,'Normale'],[1.15,'Veloce']]
+};
+const LABELS={roleSec:'Tempo per ogni ruolo di notte',gapSec:'Pausa tra un ruolo e l’altro',discussSec:'Discussione di giorno',voteSec:'Tempo per votare (a testa)',runoffSec:'Tempo del ballottaggio',narrate:'Voce del narratore',rate:'Velocità della voce'};
+
+let db=null,tts=null,code=null,isHost=false,room=null,R=null,P={},wq=Promise.resolve();
+let pid=lg('pid')||('p'+rnd());ls('pid',pid);
+const ui={name:lg('name')||'',code:'',err:'',busy:false,showRole:false,menu:false,rules:false,hostLine:'',loading:true};
+let hadMe=false,unsubR=null,unsubP=null,runTok=0,paused=false,stepDone={},plan={},bootResumed=false,lastHTML='',pendingRender=false,speaking=false;
+
+
+/* ---------- database: adattatore Supabase con la stessa interfaccia usata dall'app ---------- */
+const SB_URL='https://rjvuhvrjibeutjmfccnz.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqdnVodnJqaWJldXRqbWZjY256Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwMzU3NDksImV4cCI6MjEwODYxMTc0OX0.UdQUYnghDiuih8sNaWbdkJipM4dkFWIIAhg0ZeL-C-M';
+function makeDb(){
+ if(!window.supabase||!window.supabase.createClient)return null;
+ const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+ const T='lupus_docs',rooms={};
+ const codeOf=p=>p.split('/')[1];
+ const must=r=>{if(r.error)throw r.error;return r};
+ function st(code){
+  if(rooms[code])return rooms[code];
+  return rooms[code]={code,cache:new Map(),ts:new Map(),dl:new Map(),cl:new Set(),ready:false,ch:null,timer:null,lastWrite:0};
+ }
+ const snapDoc=(r,path)=>({id:path.split('/').pop(),exists:r.cache.has(path),data:()=>r.cache.get(path)});
+ function snapCol(r,pre){
+  const docs=[];r.cache.forEach((v,k)=>{if(k.startsWith(pre+'/')&&k.indexOf('/',pre.length+1)<0)docs.push({id:k.slice(pre.length+1),data:()=>v})});
+  return {docs};
+ }
+ function notify(r){
+  if(!r.ready)return;
+  r.dl.forEach((set,path)=>set.forEach(cb=>{try{cb(snapDoc(r,path))}catch(e){console.error(e)}}));
+  r.cl.forEach(o=>{try{o.cb(snapCol(r,o.pre))}catch(e){console.error(e)}});
+ }
+ async function pull(r,force){
+  if(!force&&Date.now()-r.lastWrite<1800)return;
+  const {data}=must(await sb.from(T).select('path,data,updated_at').eq('room',r.code));
+  const next=new Map();
+  data.forEach(x=>{const t=Date.parse(x.updated_at),k=r.ts.get(x.path);
+   if(k&&t<k&&r.cache.has(x.path))next.set(x.path,r.cache.get(x.path));else{next.set(x.path,x.data);r.ts.set(x.path,t)}});
+  let ch=!r.ready||next.size!==r.cache.size;
+  if(!ch)next.forEach((v,k)=>{if(JSON.stringify(v)!==JSON.stringify(r.cache.get(k)))ch=true});
+  if(ch){r.cache=next;r.ready=true;notify(r)}
+ }
+ function start(r){
+  if(r.ch||r.timer)return;
+  pull(r,true).catch(e=>console.error(e));
+  r.ch=sb.channel('lupus-'+r.code).on('postgres_changes',{event:'*',schema:'public',table:T,filter:'room=eq.'+r.code},pl=>{
+   if(pl.eventType==='DELETE'){if(pl.old&&pl.old.path){r.cache.delete(pl.old.path);r.ts.delete(pl.old.path)}}
+   else if(pl.new&&pl.new.path){
+    const t=Date.parse(pl.new.updated_at),k=r.ts.get(pl.new.path);
+    if(k&&t<k)return;
+    r.ts.set(pl.new.path,t);r.cache.set(pl.new.path,pl.new.data);
+   }
+   notify(r);
+  }).subscribe();
+  r.timer=setInterval(()=>pull(r,false).catch(()=>{}),3000);
+ }
+ function stopIfIdle(r){
+  if(r.dl.size||r.cl.size)return;
+  if(r.ch){sb.removeChannel(r.ch);r.ch=null}
+  if(r.timer){clearInterval(r.timer);r.timer=null}
+  r.ready=false;r.cache=new Map();
+ }
+ function local(path,fn){const r=st(codeOf(path));r.lastWrite=Date.now();fn(r);notify(r)}
+ return {
+  doc(path){return {
+   async get(){const {data}=must(await sb.from(T).select('data').eq('path',path).maybeSingle());return {exists:!!data,data:()=>data&&data.data}},
+   async set(obj){
+    const segs=path.split('/');
+    local(path,r=>{if(r.ready)r.cache.set(path,obj)});
+    const t=must(await sb.rpc('lupus_set',{p_path:path,p_room:segs[1],p_kind:segs.length===2?'room':'player',p_data:obj})).data;
+    if(t)st(segs[1]).ts.set(path,Date.parse(t));
+   },
+   async update(patch){
+    local(path,r=>{if(r.ready&&r.cache.has(path))r.cache.set(path,Object.assign({},r.cache.get(path),patch))});
+    const t=must(await sb.rpc('lupus_merge',{p_path:path,p_patch:patch})).data;
+    if(t)st(codeOf(path)).ts.set(path,Math.max(Date.parse(t),st(codeOf(path)).ts.get(path)||0));
+   },
+   async delete(){
+    local(path,r=>{r.cache.delete(path);r.ts.delete(path)});
+    must(await sb.from(T).delete().eq('path',path));
+   },
+   onSnapshot(cb){
+    const r=st(codeOf(path));
+    if(!r.dl.has(path))r.dl.set(path,new Set());
+    r.dl.get(path).add(cb);start(r);
+    if(r.ready)setTimeout(()=>cb(snapDoc(r,path)),0);
+    return ()=>{const s=r.dl.get(path);if(s){s.delete(cb);if(!s.size)r.dl.delete(path)}stopIfIdle(r)};
+   }
+  }},
+  collection(path){return {
+   async get(){const code=codeOf(path);const {data}=must(await sb.from(T).select('path,data').eq('room',code).eq('kind','player'));return {docs:data.map(x=>({id:x.path.split('/').pop(),data:()=>x.data}))}},
+   onSnapshot(cb){
+    const r=st(codeOf(path)),o={cb,pre:path};
+    r.cl.add(o);start(r);
+    if(r.ready)setTimeout(()=>cb(snapCol(r,path)),0);
+    return ()=>{r.cl.delete(o);stopIfIdle(r)};
+   }
+  }}
+ };
+}
+
+const app=$('#app');
+const me=()=>P[pid];
+const nm=id=>P[id]?P[id].name:'?';
+const ordered=()=>{const o=((room&&room.order)||[]).filter(id=>P[id]);Object.keys(P).forEach(id=>{if(o.indexOf(id)<0)o.push(id)});return o};
+const aliveIds=()=>ordered().filter(id=>P[id].alive);
+const roleOf=id=>P[id]&&P[id].role;
+
+/* ---------- scrittura ---------- */
+function hset(p){Object.assign(R,p);room=R;sched();wq=wq.then(()=>db.doc('rooms/'+code).update(p)).catch(e=>console.error('room',e))}
+function hp(id,p){P[id]=Object.assign({},P[id],p);sched();return db.doc('rooms/'+code+'/players/'+id).update(p).catch(e=>console.error('player',e))}
+function myUpdate(p){P[pid]=Object.assign({},P[pid],p);sched();return db.doc('rooms/'+code+'/players/'+pid).update(p).catch(e=>console.error('me',e))}
+const newPlayer=()=>({id:pid,name:ui.name,role:null,alive:true,ready:false,act:null,vote:null,notes:[],joinedAt:Date.now()});
+
+/* ---------- ingresso nelle stanze ---------- */
+function setErr(m){ui.err=m;ui.busy=false;sched()}
+async function createRoom(){
+ if(!ui.name.trim())return setErr('Scrivi il tuo nome.');
+ if(!db)return setErr('Non riesco a collegarmi al server. Controlla la connessione.');
+ ui.busy=true;sched();ls('name',ui.name.trim());
+ try{
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c=null;
+  for(let t=0;t<8&&!c;t++){const x=Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');const s=await db.doc('rooms/'+x).get();if(!s.exists)c=x}
+  if(!c)return setErr('Non riesco a creare la stanza, riprova.');
+  ui.name=ui.name.trim().slice(0,14);
+  await db.doc('rooms/'+c).set({code:c,hostId:pid,phase:'lobby',settings:Object.assign({},DEF),order:[pid],day:0,createdAt:Date.now(),lastDeadId:null,lastVotedId:null,nightDead:null,winner:null,stepKey:null,stepOpen:false,stepEndAt:0});
+  await db.doc('rooms/'+c+'/players/'+pid).set(newPlayer());
+  enter(c);
+ }catch(e){console.error(e);setErr('Qualcosa non va con la connessione. Riprova.')}
+}
+async function joinRoom(c,silent){
+ c=(c||'').toUpperCase().trim();
+ if(c.length!==4)return silent?0:setErr('Il codice ha 4 lettere.');
+ if(!ui.name.trim()&&!silent)return setErr('Scrivi il tuo nome.');
+ if(!db)return silent?0:setErr('Non riesco a collegarmi al server. Controlla la connessione.');
+ ui.busy=true;sched();
+ try{
+  const s=await db.doc('rooms/'+c).get();
+  if(!s.exists){ui.busy=false;return silent?0:setErr('Stanza non trovata.')}
+  const r=s.data();
+  const col=await db.collection('rooms/'+c+'/players').get();
+  const list=col.docs.map(d=>d.data());
+  let ex=list.find(x=>x.id===pid);
+  if(!ex&&ui.name){const lo=ui.name.trim().toLowerCase();ex=list.find(x=>String(x.name).toLowerCase()===lo)}
+  if(ex){pid=ex.id;ls('pid',pid)}
+  else{
+   if(silent){ui.busy=false;return}
+   if(r.phase!=='lobby')return setErr('La partita è già iniziata.');
+   if(list.length>=20)return setErr('La stanza è piena (20 giocatori).');
+   ui.name=ui.name.trim().slice(0,14);ls('name',ui.name);
+   await db.doc('rooms/'+c+'/players/'+pid).set(newPlayer());
+  }
+  enter(c);
+ }catch(e){console.error(e);ui.busy=false;if(!silent)setErr('Non riesco a entrare. Riprova.')}
+}
+function enter(c){
+ unsub();code=c;keepAwake();hadMe=false;ui.sel=null;ls('room',c);ui.err='';ui.busy=false;ui.showRole=false;
+ unsubR=db.doc('rooms/'+c).onSnapshot(s=>{
+  if(!s.exists){leave();return}
+  const d=s.data();
+  if(d.hostId===pid){
+   if(!R){R=JSON.parse(JSON.stringify(d));isHost=true;room=R;resumeHost()}
+   else room=R;
+  }else{isHost=false;R=null;room=d}
+  sched();
+ });
+ unsubP=db.collection('rooms/'+c+'/players').onSnapshot(s=>{
+  const m={};s.docs.forEach(d=>{const x=d.data();m[x.id||d.id]=x});
+  P=m;
+  if(m[pid])hadMe=true;else if(hadMe&&room&&room.phase==='lobby'&&code){leave('Sei stato rimosso dalla stanza.');return}
+  if(isHost)hostTick();
+  sched();
+ });
+}
+function unsub(){try{unsubR&&unsubR()}catch(e){}try{unsubP&&unsubP()}catch(e){}unsubR=unsubP=null}
+function leave(msg){unsub();runTok++;code=null;isHost=false;R=null;room=null;P={};ls('room','');ui.err=msg||'';ui.menu=false;sched()}
+function resumeHost(){
+ if(bootResumed)return;bootResumed=true;
+ if(R.phase==='night'){R.day=Math.max(0,R.day-1);setTimeout(()=>beginNight(),1500)}
+}
+
+/* ---------- voce ---------- */
+function haveVoice(){return !!tts||('speechSynthesis' in window)}
+async function say(text,T){
+ const S=(R&&R.settings)||DEF;
+ const chk=()=>{if(T!==undefined&&T!==runTok)throw 'abort'};
+ ui.hostLine=text;sched();
+ const est=Math.max(2200,text.length*68);
+ if(S.narrate&&haveVoice()){
+  ui.hostLine='';sched();
+  try{
+   if(tts){await Promise.race([tts.speak(text,{language:'it',rate:S.rate}),slp(20000,T)]);chk();return}
+  }catch(e){if(e==='abort')throw e}
+  try{
+   if('speechSynthesis' in window){
+    await new Promise(res=>{const u=new SpeechSynthesisUtterance(text);u.lang='it-IT';u.rate=S.rate;try{const v=speechSynthesis.getVoices().find(x=>/^it/i.test(x.lang));if(v)u.voice=v}catch(e){}u.onend=res;u.onerror=res;speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(res,Math.max(5000,text.length*140+3000))});
+    chk();return
+   }
+  }catch(e){}
+  await slp(est,T);return
+ }
+ ui.hostLine=text;sched();
+ await slp(est,T);
+}
+function slp(ms,T){return new Promise((res,rej)=>{let left=ms;const iv=setInterval(()=>{if(T!==undefined&&T!==runTok){clearInterval(iv);rej('abort');return}if(!paused){left-=100;if(left<=0){clearInterval(iv);res()}}},100)})}
+
+/* ---------- motore host: notte ---------- */
+function startGame(){
+ const ids=ordered();if(ids.length<6||ids.length>20)return;
+ const roles=buildRoles(ids.length);
+ ids.forEach((id,i)=>hp(id,{role:roles[i],alive:true,ready:false,act:null,vote:null,notes:[]}));
+ hset({phase:'reveal',day:0,order:ids,lastDeadId:null,lastVotedId:null,nightDead:null,winner:null,stepKey:null,stepOpen:false});
+}
+async function beginNight(){
+ const T=++runTok;paused=false;stepDone={};plan={protect:null,victim:null};
+ const n=R.day+1;
+ try{
+  ordered().forEach(id=>{if(P[id].act||P[id].vote)hp(id,{act:null})});
+  hset({phase:'night',day:n,nightDead:null,stepKey:null,stepOpen:false,stepEndAt:0,votes:[],cands:[],elim:null,elimInfo:null});
+  await say(SAY.sleep,T);await slp(1500,T);
+  const S=R.settings;
+  for(const step of STEPS){
+   stepDone[step]=false;
+   hset({stepKey:step,stepOpen:false});
+   if(step==='medium')giveMedium(n);
+   await say(SAY[step][0],T);
+   hset({stepOpen:true,stepEndAt:Date.now()+S.roleSec*1000});
+   await slp(S.roleSec*1000,T);
+   finishStep(step,n);
+   hset({stepOpen:false});
+   await say(SAY[step][1],T);
+   await slp(S.gapSec*1000,T);
+  }
+  hset({stepKey:null});
+  /* alba */
+  let dead=null;
+  if(plan.victim&&plan.victim!==plan.protect){dead=plan.victim;hp(dead,{alive:false})}
+  await say(SAY.wake,T);
+  hset({phase:'day',nightDead:dead,lastDeadId:dead||R.lastDeadId,discussEndAt:R.settings.discussSec?Date.now()+R.settings.discussSec*1000:0});
+  await say(dead?('Questa notte è morto '+nm(dead)+'.'):'Questa notte non è morto nessuno.',T);
+  const w=winnerOf(ordered().map(id=>P[id]));
+  if(w)endGame(w);
+ }catch(e){if(e!=='abort')console.error(e)}
+}
+function aliveWith(role){return ordered().find(id=>P[id].alive&&P[id].role===role)}
+function actOf(id,step,n){const a=P[id]&&P[id].act;return a&&a.n===n&&a.s===step?a:null}
+function giveMedium(n){
+ const m=aliveWith('medium');if(!m)return;
+ let text='Nessuno è stato ancora eliminato dal voto.';
+ if(R.lastVotedId)text=nm(R.lastVotedId)+(roleOf(R.lastVotedId)==='lupo'?' era un lupo.':' non era un lupo.');
+ hp(m,{notes:(P[m].notes||[]).concat([{n,k:'m',text}])});
+}
+function doVeggente(n,forceRandom){
+ const v=aliveWith('veggente');if(!v||stepDone.veggente)return;
+ const a=actOf(v,'veggente',n);let t=a&&a.t&&P[a.t]&&P[a.t].alive&&a.t!==v?a.t:null;
+ if(!t){if(!forceRandom)return;t=pickOne(aliveIds().filter(x=>x!==v))}
+ stepDone.veggente=true;
+ const text=nm(t)+(roleOf(t)==='lupo'?' è un lupo.':' non è un lupo.');
+ hp(v,{notes:(P[v].notes||[]).concat([{n,k:'v',text}]),act:{n,s:'veggente',t,lock:true}});
+}
+function finishStep(step,n){
+ const al=aliveIds();
+ if(step==='guardia'){
+  const g=aliveWith('guardia');if(!g)return;
+  const a=actOf(g,'guardia',n);plan.protect=a&&a.t&&P[a.t]&&P[a.t].alive?a.t:pickOne(al);
+ }else if(step==='lupi'){
+  const wolves=al.filter(id=>P[id].role==='lupo');if(!wolves.length)return;
+  const targets=al.filter(id=>P[id].role!=='lupo');
+  const picks=wolves.map(w=>{const a=actOf(w,'lupi',n);return a&&a.t&&targets.indexOf(a.t)>=0?a.t:null}).filter(Boolean);
+  if(picks.length){const c={};picks.forEach(t=>c[t]=(c[t]||0)+1);const mx=Math.max.apply(null,Object.values(c));plan.victim=pickOne(Object.keys(c).filter(k=>c[k]===mx))}
+  else plan.victim=pickOne(targets);
+ }else if(step==='veggente'){doVeggente(n,true)}
+}
+function endGame(w){
+ hset({phase:'end',winner:w,stepKey:null,stepOpen:false});
+ say(w==='lupi'?'I lupi hanno vinto. Il villaggio è caduto.':'Il villaggio ha vinto. Tutti i lupi sono stati scoperti.');
+}
+function newGame(){
+ runTok++;
+ ordered().forEach(id=>hp(id,{role:null,alive:true,ready:false,act:null,vote:null,notes:[]}));
+ hset({phase:'lobby',day:0,lastDeadId:null,lastVotedId:null,nightDead:null,winner:null,stepKey:null,stepOpen:false,votes:[],cands:[],elim:null,elimInfo:null});
+}
+
+/* ---------- motore host: giorno ---------- */
+function startVote(){
+ const alive=new Set(aliveIds());
+ const start=R.nightDead||R.lastDeadId||R.hostId;
+ const vo=voteOrderFrom(ordered(),alive,start);
+ hset({phase:'vote',voteOrder:vo,voteIdx:0,votes:[],discussEndAt:0,voteEndAt:R.settings.voteSec?Date.now()+R.settings.voteSec*1000:0});
+}
+function validT(t,v){return t&&P[t]&&P[t].alive&&t!==v}
+let ticking=false;
+function hostTick(){
+ if(!isHost||!R||ticking)return;
+ ticking=true;try{hostTick2()}finally{ticking=false}
+}
+function hostTick2(){
+ const now=Date.now();
+ if(R.phase==='lobby'){
+  const ids=Object.keys(P);let o=(R.order||[]).filter(id=>P[id]);
+  ids.sort((a,b)=>(P[a].joinedAt||0)-(P[b].joinedAt||0)).forEach(id=>{if(o.indexOf(id)<0)o.push(id)});
+  if(o.join()!==(R.order||[]).join())hset({order:o});
+ }else if(R.phase==='night'){
+  if(R.stepKey==='veggente'&&R.stepOpen&&!stepDone.veggente){const v=aliveWith('veggente');if(v){const a=actOf(v,'veggente',R.day);if(a&&a.lock&&a.t)doVeggente(R.day,false)}}
+ }else if(R.phase==='day'){
+  if(R.discussEndAt&&now>R.discussEndAt)startVote();
+ }else if(R.phase==='vote'){
+  const v=R.voteOrder[R.voteIdx];if(v===undefined)return;
+  const pv=P[v],rk=R.day+':d';let t=null;
+  if(pv&&pv.vote&&pv.vote.r===rk&&validT(pv.vote.t,v))t=pv.vote.t;
+  else if(!pv||(R.voteEndAt&&now>R.voteEndAt))t=pickOne(aliveIds().filter(x=>x!==v));
+  if(t){
+   const votes=(R.votes||[]).concat([{v,t}]),idx=R.voteIdx+1;
+   if(idx>=R.voteOrder.length){hset({votes,voteIdx:idx});tallyDay(votes)}
+   else hset({votes,voteIdx:idx,voteEndAt:R.settings.voteSec?now+R.settings.voteSec*1000:0});
+  }
+ }else if(R.phase==='runoff'){
+  const rk=R.day+':r',vs=R.rVoters;
+  const has=id=>P[id]&&P[id].vote&&P[id].vote.r===rk&&R.cands.indexOf(P[id].vote.t)>=0;
+  const all=vs.every(has),timeout=R.rEndAt&&now>R.rEndAt;
+  if(all||timeout){
+   const c={};R.cands.forEach(x=>c[x]=0);
+   vs.forEach(id=>{const t=has(id)?P[id].vote.t:pickOne(R.cands);c[t]++});
+   const mx=Math.max.apply(null,Object.values(c)),tied=R.cands.filter(x=>c[x]===mx);
+   const win=pickOne(tied);
+   eliminate(win,{how:'ballottaggio',counts:c,coin:tied.length>1,tally:R.tally||{}});
+  }
+ }
+}
+function tallyDay(votes){
+ const tally={};votes.forEach(x=>tally[x.t]=(tally[x.t]||0)+1);
+ const cands=runoffCandidates(tally);
+ if(cands.length===0){eliminate(null,{how:'nessuno',tally});return}
+ if(cands.length===1){eliminate(cands[0],{how:'voto',tally});return}
+ const voters=aliveIds().filter(id=>cands.indexOf(id)<0);
+ if(!voters.length){const c={};cands.forEach(x=>c[x]=0);eliminate(pickOne(cands),{how:'ballottaggio',counts:c,coin:true,tally});return}
+ hset({phase:'runoff',cands,rVoters:voters,tally,rEndAt:R.settings.runoffSec?Date.now()+R.settings.runoffSec*1000:0});
+}
+function eliminate(id,info){
+ if(id)P[id]=Object.assign({},P[id],{alive:false});
+ const w=winnerOf(ordered().map(x=>P[x]));
+ hset({phase:'result',elim:id,elimInfo:info,lastDeadId:id||R.lastDeadId,lastVotedId:id||R.lastVotedId,winner:w||null});
+ if(id)hp(id,{alive:false});
+ say(id?(nm(id)+' è stato eliminato.'):'Nessuno è stato eliminato.');
+}
+
+/* ---------- azioni del giocatore ---------- */
+function setAct(patch){
+ const m=me();const base=(m.act&&m.act.n===room.day&&m.act.s===room.stepKey)?m.act:{n:room.day,s:room.stepKey,t:null,lock:false};
+ myUpdate({act:Object.assign({},base,patch)});
+}
+function castVote(t,round){myUpdate({vote:{r:round,t}})}
+
+/* ---------- interfaccia ---------- */
+let wl=null;
+async function keepAwake(){try{if('wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){wl=null}}
+document.addEventListener('visibilitychange',()=>{if(code)keepAwake()});
+let lastCue='',dip=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;sched()});
+function cue(){
+ if(!room||!code)return;const m=me();let c='';
+ if(room.phase==='night'&&room.stepOpen&&m&&m.alive&&STEPROLE[room.stepKey]===m.role)c='n'+room.day+room.stepKey;
+ else if(room.phase==='vote'&&room.voteOrder&&room.voteOrder[room.voteIdx]===pid)c='v'+room.day+':'+room.voteIdx;
+ if(c&&c!==lastCue){try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}}
+ if(c)lastCue=c;
+}
+function sched(){if(pendingRender)return;pendingRender=true;requestAnimationFrame(()=>{pendingRender=false;render()})}
+function cdHTML(end,total){return '<div class="stack"><div class="bar"><i data-end="'+end+'" data-total="'+total+'"></i></div><p class="small mute" style="text-align:center"><span data-cd="'+end+'"></span></p></div>'}
+function tickCd(){
+ const now=Date.now();
+ document.querySelectorAll('i[data-end]').forEach(el=>{const e=+el.dataset.end,t=+el.dataset.total;el.style.width=Math.max(0,Math.min(100,(e-now)/t*100))+'%'});
+ document.querySelectorAll('[data-cd]').forEach(el=>{const r=Math.max(0,Math.ceil((+el.dataset.cd-now)/1000));el.textContent=r>=60?Math.floor(r/60)+':'+String(r%60).padStart(2,'0'):r+' s'});
+}
+setInterval(tickCd,400);
+setInterval(()=>{if(isHost)hostTick()},500);
+
+function ringHTML(cur){
+ const o=ordered(),n=o.length;
+ const seats=o.map((id,i)=>{const th=2*Math.PI*i/n;const x=50+40*Math.sin(th),y=50+40*Math.cos(th);
+  const ini=esc(P[id].name.slice(0,2));
+  return '<span class="seat'+(P[id].alive?'':' dead')+(id===cur?' cur':'')+(id===pid?' me':'')+'" style="left:'+x.toFixed(1)+'%;top:'+y.toFixed(1)+'%" title="'+esc(P[id].name)+'">'+ini+'</span>'}).join('');
+ return '<div class="table" aria-label="Tavolo">'+seats+'<div class="mid">in senso antiorario si va verso destra</div></div>';
+}
+function playersList(opts){
+ opts=opts||{};const o=ordered();
+ return '<ul class="plist">'+o.map((id,i)=>{const p=P[id];
+  return '<li class="'+(p.alive?'':'dead ')+(opts.cur===id?'cur':'')+'"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(p.name)+'</span>'+
+   (id===pid?'<span class="chip me">tu</span>':'')+(id===room.hostId?'<span class="chip">narratore</span>':'')+
+   (!p.alive?'<span class="chip dead">fuori</span>':'')+(opts.extra?opts.extra(id,i):'')+'</li>'}).join('')+'</ul>';
+}
+function rulesHTML(){return '<div class="card rules"><h3>Regole in breve</h3>'+
+ '<p><b>Ruoli.</b> Lupi, contadini, veggente, guardia del corpo e medium. I lupi sono 2 fino a 8 giocatori, 3 fino a 12, poi 4.</p>'+
+ '<p><b>Notte.</b> Il narratore chiama guardia, lupi, veggente e medium. Chi è chiamato apre gli occhi, agisce dal telefono e li richiude al comando. Ogni ruolo ha sempre lo stesso tempo e, se non risponde, sceglie il sistema.</p>'+
+ '<p><b>Giorno.</b> Si discute, poi si vota a turno, con i voti visibili a tutti, a partire dal primo vivo a destra del morto della notte.</p>'+
+ '<p><b>Ballottaggio.</b> Vanno i 2 più votati, o più se c’è parità per il secondo posto. Votano gli altri, tutti insieme e in segreto. In caso di parità decide una moneta.</p>'+
+ '<p><b>Vittoria.</b> I contadini vincono se muoiono tutti i lupi. I lupi vincono quando sono pari o più dei vivi.</p></div>'}
+
+function vHome(){
+ return '<div class="home"><div><h1>Lupus<br><em>in</em> Tabula</h1><p class="mute" style="margin-top:10px">Il villaggio dorme. Un telefono parla per tutti.</p></div>'+
+ '<label>Il tuo nome<input id="inName" maxlength="14" autocomplete="off" value="'+esc(ui.name)+'"></label>'+
+ '<button class="btn" data-a="create"'+(ui.busy?' disabled':'')+'>Crea una partita</button>'+
+ '<div class="or">oppure entra con il codice</div>'+
+ '<div class="row"><input id="inCode" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="CODICE" value="'+esc(ui.code)+'" style="text-transform:uppercase;letter-spacing:.2em;text-align:center"><button class="btn ghost" data-a="join"'+(ui.busy?' disabled':'')+'>Entra</button></div>'+
+ (ui.err?'<p class="err">'+esc(ui.err)+'</p>':'')+
+ (ui.loading?'<p class="small mute">Mi collego…</p>':(!db?'<p class="err small">Non riesco a collegarmi al server. Controlla la connessione e ricarica.</p>':''))+
+ (dip?'<button class="btn ghost" data-a="install">Installa l’app</button>':'<p class="small mute">Per averla come app: dal menu del browser scegli “Aggiungi a schermata Home” (su iPhone: Condividi, poi “Aggiungi a Home”).</p>')+'<button class="link" data-a="rules">Regole</button>'+(ui.rules?rulesHTML():'')+'</div>';
+}
+function selectHTML(k,val){
+ return '<label>'+LABELS[k]+'<select data-s="'+k+'">'+OPTS[k].map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(val)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
+}
+function vLobby(){
+ const o=ordered(),n=o.length,S=room.settings;
+ let h='<div class="stack"><div class="top"><span class="mute small">Codice della stanza</span><button class="link" data-a="leave">Esci</button></div><div class="code">'+esc(room.code)+'</div>'+
+ '<p class="mute small" style="text-align:center">Gli altri entrano con questo codice. Giocatori: '+n+' (da 6 a 20).</p></div>';
+ h+=ringHTML(null);
+ h+='<div class="stack"><h3>Come siete seduti</h3><p class="small mute">Metti i giocatori nell’ordine del tavolo, andando verso destra. Il voto parte sempre da qui.</p>'+
+  playersList({extra:(id,i)=>isHost?'<button class="btn ghost sm" data-a="up" data-v="'+id+'"'+(i===0?' disabled':'')+' aria-label="Su">&uarr;</button><button class="btn ghost sm" data-a="down" data-v="'+id+'"'+(i===n-1?' disabled':'')+' aria-label="Giù">&darr;</button>'+(id!==pid?'<button class="btn ghost sm" data-a="kick" data-v="'+id+'" aria-label="Rimuovi">&times;</button>':''):''})+'</div>';
+ if(isHost){
+  const w=n>=6?wolvesFor(n):0;
+  h+='<div class="card"><h3>Tempi e voce</h3>'+['roleSec','gapSec','discussSec','voteSec','runoffSec','narrate','rate'].map(k=>selectHTML(k,S[k])).join('')+
+   '<button class="btn ghost" data-a="testvoice">Prova la voce</button>'+
+   (haveVoice()?'':'<p class="small mute">La voce non è disponibile su questo telefono: il testo comparirà sul tuo schermo e lo leggi tu.</p>')+'</div>';
+  h+='<p class="small mute">'+(n>=6?'Con '+n+' giocatori: '+w+' lupi, veggente, guardia del corpo, medium e '+(n-w-3)+' contadin'+(n-w-3===1?'o':'i')+'.':'Servono almeno 6 giocatori.')+'</p>';
+  h+='<button class="btn" data-a="start"'+(n<6||n>20?' disabled':'')+'>Distribuisci i ruoli</button>';
+ }else h+='<p class="mute" style="text-align:center">Aspetta che il narratore avvii la partita.</p>';
+ return h;
+}
+function vReveal(){
+ const m=me();if(!m||!m.role)return '<p class="mute">Carico il tuo ruolo…</p>';
+ const r=ROLES[m.role],wolf=m.role==='lupo';
+ const mates=wolf?ordered().filter(id=>id!==pid&&P[id].role==='lupo'):[];
+ const ready=ordered().filter(id=>P[id].ready).length,n=ordered().length;
+ let h='<div class="stack"><h2>Il tuo ruolo</h2><p class="mute small">Tocca la carta per vederla o nasconderla. Non farla vedere a nessuno.</p></div>';
+ h+='<div class="rolecard'+(wolf?' wolf':'')+'" data-a="flip" role="button" tabindex="0">'+(ui.showRole?
+  '<div class="rn">'+esc(r.n)+'</div><p>'+esc(r.d)+'</p>'+(wolf?'<p class="small" style="color:var(--wolf)">'+(mates.length?'Gli altri lupi: '+mates.map(id=>esc(nm(id))).join(', ')+'.':'Sei l’unico lupo.')+'</p>':''):
+  '<div class="rn" style="color:var(--mute)">Tocca per scoprire</div>')+'</div>';
+ h+=m.ready?'<p class="mute" style="text-align:center">Fatto. Aspetto gli altri ('+ready+' su '+n+').</p>':'<button class="btn" data-a="ready">Ho visto, nascondi</button>';
+ if(isHost)h+='<button class="btn'+(ready<n?' ghost':'')+'" data-a="night">Fai calare la notte</button>';
+ return h;
+}
+function pickGrid(ids,act,opts){
+ opts=opts||{};
+ return '<div class="grid">'+ids.map(id=>{
+  const tags=(opts.tags&&opts.tags[id])||[];
+  return '<button class="pick'+(act&&act.t===id?' sel':'')+'" data-a="pick" data-v="'+id+'"'+(act&&act.lock?' disabled':'')+'>'+esc(nm(id))+(tags.length?'<small>'+tags.map(esc).join(', ')+'</small>':'')+'</button>'}).join('')+'</div>';
+}
+function vNight(){
+ document.body.classList.add('night');
+ const m=me(),step=room.stepKey,open=room.stepOpen;
+ let inner='';
+ if(open&&m&&m.alive&&STEPROLE[step]===m.role){
+  const a=(m.act&&m.act.n===room.day&&m.act.s===step)?m.act:null;
+  const al=aliveIds();
+  const cd=cdHTML(room.stepEndAt,room.settings.roleSec*1000);
+  if(step==='guardia'){
+   inner='<h2>Chi proteggi?</h2>'+pickGrid(al,a)+(a&&a.lock?'<p class="mute" style="text-align:center">Scelta registrata. Aspetta il comando.</p>':'<button class="btn" data-a="lock"'+(a&&a.t?'':' disabled')+'>Conferma</button>')+cd;
+  }else if(step==='lupi'){
+   const targets=al.filter(id=>P[id].role!=='lupo'),wolves=al.filter(id=>P[id].role==='lupo');
+   const tags={};wolves.forEach(w=>{const x=actOf(w,'lupi',room.day);if(x&&x.t)(tags[x.t]=tags[x.t]||[]).push(w===pid?'tu':nm(w))});
+   const picks=wolves.map(w=>{const x=actOf(w,'lupi',room.day);return x&&x.t}).filter(Boolean);
+   const agree=picks.length===wolves.length&&picks.every(t=>t===picks[0]);
+   inner='<h2>Chi sbranate?</h2><p class="small mute">Lupi vivi: '+wolves.map(w=>esc(nm(w))).join(', ')+'. Scegliete lo stesso giocatore.</p>'+pickGrid(targets,a&&{t:a.t,lock:false},{tags})+'<p style="text-align:center;font-weight:700;color:'+(agree?'var(--vill)':'var(--mute)')+'">'+(agree?'Siete d’accordo':'Non siete ancora d’accordo')+'</p>'+cd;
+  }else if(step==='veggente'){
+   const note=(m.notes||[]).filter(x=>x.n===room.day&&x.k==='v').pop();
+   inner=note?'<h2>Hai visto</h2><div class="card"><p class="say">'+esc(note.text)+'</p></div><p class="mute" style="text-align:center">Aspetta il comando.</p>':
+    '<h2>Chi osservi?</h2>'+pickGrid(al.filter(x=>x!==pid),a)+'<button class="btn" data-a="lock"'+(a&&a.t?'':' disabled')+'>Conferma</button>'+cd;
+  }else if(step==='medium'){
+   const note=(m.notes||[]).filter(x=>x.n===room.day&&x.k==='m').pop();
+   inner='<h2>Gli spiriti dicono</h2><div class="card"><p class="say">'+esc(note?note.text:'Silenzio.')+'</p></div><p class="mute" style="text-align:center">Aspetta il comando.</p>';
+  }
+ }
+ const host=isHost&&ui.hostLine?'<p class="say" style="color:#4a5190">'+esc(ui.hostLine)+'</p>':'';
+ return '<div class="night">'+(inner?'<div class="stack">'+inner+'</div>':'<p class="dim">Notte '+room.day+'</p>')+host+'</div>';
+}
+function vDay(){
+ const m=me();
+ const alive=new Set(aliveIds());
+ const start=room.nightDead||room.lastDeadId||room.hostId;
+ const first=firstAliveRight(ordered(),alive,start);
+ let h='<div class="top"><h2>Giorno '+room.day+'</h2><span class="chip '+(m&&m.alive?'ok':'dead')+'">'+(m&&m.alive?'vivo':'fuori')+'</span></div>';
+ h+='<div class="card"><p class="say" style="font-size:22px;text-align:left">'+(room.nightDead?'Questa notte è morto <b style="color:var(--wolf)">'+esc(nm(room.nightDead))+'</b>.':'Questa notte non è morto nessuno.')+'</p></div>';
+ if(room.discussEndAt)h+='<div class="stack"><p class="small mute">Tempo di discussione</p>'+cdHTML(room.discussEndAt,room.settings.discussSec*1000)+'</div>';
+ h+=ringHTML(first);
+ h+='<p class="small mute">Il voto parte da <b style="color:var(--lamp)">'+esc(first?nm(first):'?')+'</b>, il primo vivo a destra'+(room.nightDead?' del morto della notte.':'.')+'</p>';
+ h+=playersList({cur:first});
+ const notes=(m&&m.notes)||[];
+ if(notes.length)h+='<div class="card"><h3>I tuoi indizi</h3>'+notes.map(x=>'<p><span class="mute small">Notte '+x.n+(x.k==='v'?' · veggente':' · medium')+'</span><br>'+esc(x.text)+'</p>').join('')+'</div>';
+ if(isHost)h+='<button class="btn" data-a="vote">Inizia le votazioni</button>';
+ else h+='<p class="mute" style="text-align:center">Discutete. Il narratore apre il voto.</p>';
+ return h;
+}
+function vVote(){
+ const m=me(),vo=room.voteOrder,cur=vo[room.voteIdx],mine=cur===pid;
+ let h='<div class="top"><h2>Si vota</h2><span class="mute small">'+Math.min(room.voteIdx+1,vo.length)+' di '+vo.length+'</span></div>';
+ h+=mine?'<div class="card" style="border-color:var(--lamp)"><h3>Tocca a te</h3><p class="small mute">Dichiara il tuo voto a voce e premi qui.</p></div>':
+  '<div class="card"><p>Vota <b style="color:var(--lamp)">'+esc(nm(cur))+'</b></p></div>';
+ const vm={};(room.votes||[]).forEach(x=>vm[x.v]=x.t);
+ h+='<ul class="plist vote">'+vo.map((id,i)=>'<li class="'+(id===cur?'cur':'')+'"><span class="n">'+(i+1)+'</span><span class="nm">'+esc(nm(id))+(id===pid?' (tu)':'')+'</span>'+
+  (vm[id]?'<span class="arrow">&rarr; '+esc(nm(vm[id]))+'</span>':(id===cur?'<span class="chip me">in voto</span>':'<span class="mute small">attende</span>'))+'</li>').join('')+'</ul>';
+ if(mine){
+  const a=ui.sel&&ui.sel.r===room.day+':d'?ui.sel:null;
+  h+='<h3>Chi elimini?</h3>'+pickGrid(aliveIds().filter(x=>x!==pid),a?{t:a.t}:null)+'<button class="btn" data-a="cast"'+(a?'':' disabled')+'>Conferma il voto</button>';
+ }
+ if(room.voteEndAt)h+=cdHTML(room.voteEndAt,room.settings.voteSec*1000);
+ if(isHost)h+='<button class="btn ghost" data-a="closenow">Decide il sistema per chi sta votando</button>';
+ return h;
+}
+function vRunoff(){
+ const m=me(),rk=room.day+':r',cands=room.cands,voters=room.rVoters;
+ const done=voters.filter(id=>P[id]&&P[id].vote&&P[id].vote.r===rk).length;
+ const isV=voters.indexOf(pid)>=0,isC=cands.indexOf(pid)>=0;
+ let h='<div class="top"><h2>Ballottaggio</h2><span class="mute small">voto segreto</span></div>';
+ h+='<div class="card"><p class="small mute">In ballottaggio</p><p class="say" style="font-size:22px;text-align:left">'+cands.map(id=>esc(nm(id))).join(' · ')+'</p></div>';
+ if(isV){
+  const voted=m.vote&&m.vote.r===rk,a=voted?m.vote:(ui.sel&&ui.sel.r===rk?ui.sel:null);
+  h+='<h3>Chi elimini?</h3>'+pickGrid(cands,a?{t:a.t,lock:voted}:null)+(voted?'<p class="mute" style="text-align:center">Voto registrato.</p>':'<button class="btn" data-a="castr"'+(a?'':' disabled')+'>Conferma il voto</button>');
+ }else h+='<p class="mute">'+(isC?'Sei in ballottaggio: non voti, aspetta la decisione degli altri.':'Non voti in questo turno.')+'</p>';
+ h+='<p class="small mute" style="text-align:center">Hanno votato '+done+' su '+voters.length+'.</p>';
+ if(room.rEndAt)h+=cdHTML(room.rEndAt,room.settings.runoffSec*1000);
+ if(isHost)h+='<button class="btn ghost" data-a="closenow">Chiudi il voto ora</button>';
+ return h;
+}
+function vResult(){
+ const e=room.elim,info=room.elimInfo||{};
+ let h='<h2>Il villaggio ha deciso</h2><div class="card"><p class="say">'+(e?'<b style="color:var(--wolf)">'+esc(nm(e))+'</b> è eliminato.':'Nessuno è eliminato.')+'</p></div>';
+ const t=info.tally||{},ks=Object.keys(t).sort((a,b)=>t[b]-t[a]);
+ if(ks.length)h+='<div class="card"><h3>Voto a turno</h3>'+ks.map(k=>'<p>'+esc(nm(k))+' <span class="mute">· '+t[k]+(t[k]===1?' voto':' voti')+'</span></p>').join('')+'</div>';
+ if(info.how==='ballottaggio'){const c=info.counts||{};h+='<div class="card"><h3>Ballottaggio</h3>'+Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>'<p>'+esc(nm(k))+' <span class="mute">· '+c[k]+(c[k]===1?' voto':' voti')+'</span></p>').join('')+(info.coin?'<p class="mute small">Parità: ha deciso la moneta.</p>':'')+'</div>'}
+ if(isHost)h+='<button class="btn" data-a="next">'+(room.winner?'Scopri chi ha vinto':'Fai calare la notte')+'</button>';
+ else h+='<p class="mute" style="text-align:center">Aspetta il narratore.</p>';
+ return h;
+}
+function vEnd(){
+ const w=room.winner;
+ let h='<div class="stack"><p class="mute small">Fine della partita</p><h1 style="font-size:40px;color:'+(w==='lupi'?'var(--wolf)':'var(--vill)')+'">'+(w==='lupi'?'Vincono i lupi':'Vince il villaggio')+'</h1></div>';
+ h+=playersList({extra:id=>'<span class="chip" style="'+(P[id].role==='lupo'?'background:#4a1d15;color:#f2b0a2':'')+'">'+esc(ROLES[P[id].role]?ROLES[P[id].role].n:'')+'</span>'});
+ h+=isHost?'<button class="btn" data-a="newgame">Nuova partita con gli stessi giocatori</button>':'<p class="mute" style="text-align:center">Il narratore può avviare un’altra partita.</p>';
+ h+='<button class="link" data-a="leave">Esci dalla stanza</button>';
+ return h;
+}
+function hostMenu(){
+ if(!isHost||!room||room.phase==='lobby'||room.phase==='home')return '';
+ let h='<div class="hostmenu"><button data-a="menu" aria-label="Menu del narratore">&middot;&middot;&middot;</button></div>';
+ if(ui.menu)h+='<div class="drawer" data-a="menu"><div class="card" data-a="stop"><h3>Menu del narratore</h3>'+
+  (room.phase==='night'?'<button class="btn ghost" data-a="pause">'+(paused?'Riprendi':'Metti in pausa')+'</button>':'')+
+  '<button class="btn ghost" data-a="testvoice">Prova la voce</button><button class="btn red" data-a="abort">Interrompi e torna alla lobby</button><button class="btn ghost" data-a="menu">Chiudi</button></div></div>';
+ return h;
+}
+function render(){
+ cue();
+ const sel=document.activeElement;
+ if(sel&&sel.tagName==='SELECT'&&app.contains(sel)){pendingRender=false;return}
+ let h;
+ if(!code||!room){document.body.classList.remove('night');h=vHome()}
+ else{
+  const ph=room.phase;
+  if(ph!=='night')document.body.classList.remove('night');
+  h=({lobby:vLobby,reveal:vReveal,night:vNight,day:vDay,vote:vVote,runoff:vRunoff,result:vResult,end:vEnd}[ph]||vLobby)();
+  h+=hostMenu();
+ }
+ if(h===lastHTML){tickCd();return}
+ lastHTML=h;app.innerHTML=h;tickCd();
+}
+
+/* ---------- eventi ---------- */
+document.addEventListener('input',e=>{
+ if(e.target.id==='inName')ui.name=e.target.value;
+ if(e.target.id==='inCode')ui.code=e.target.value.toUpperCase();
+});
+document.addEventListener('change',e=>{
+ const k=e.target.dataset&&e.target.dataset.s;if(!k||!isHost)return;
+ let v=e.target.value;if(k==='narrate')v=v==='true';else v=parseFloat(v);
+ hset({settings:Object.assign({},R.settings,{[k]:v})});e.target.blur();
+});
+document.addEventListener('focusout',()=>setTimeout(sched,50));
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]');if(!el)return;
+ const a=el.dataset.a,v=el.dataset.v;
+ if(a==='stop')return;
+ const m=me();
+ switch(a){
+  case 'create':createRoom();break;
+  case 'install':if(dip){dip.prompt();dip=null;sched()}break;
+  case 'join':joinRoom(ui.code);break;
+  case 'rules':ui.rules=!ui.rules;sched();break;
+  case 'leave':{if(code&&room&&room.phase==='lobby'&&!isHost&&db)db.doc('rooms/'+code+'/players/'+pid).delete().catch(()=>{});leave();break}
+  case 'up':case 'down':{const o=ordered(),i=o.indexOf(v),j=a==='up'?i-1:i+1;if(j<0||j>=o.length)break;[o[i],o[j]]=[o[j],o[i]];hset({order:o});break}
+  case 'kick':{if(isHost&&P[v]){db.doc('rooms/'+code+'/players/'+v).delete().catch(()=>{});delete P[v];hset({order:ordered().filter(x=>x!==v)})}break}
+  case 'testvoice':say('Il villaggio si addormenta. Tutti chiudono gli occhi.');break;
+  case 'start':startGame();break;
+  case 'flip':ui.showRole=!ui.showRole;sched();break;
+  case 'ready':ui.showRole=false;myUpdate({ready:true});break;
+  case 'night':if(isHost)beginNight();break;
+  case 'pick':{
+   if(room.phase==='night'){setAct({t:v})}
+   else if(room.phase==='vote'){ui.sel={r:room.day+':d',t:v};sched()}
+   else if(room.phase==='runoff'){ui.sel={r:room.day+':r',t:v};sched()}
+   break}
+  case 'lock':setAct({lock:true});break;
+  case 'vote':if(isHost)startVote();break;
+  case 'cast':{const rk=room.day+':d';if(ui.sel&&ui.sel.r===rk&&room.voteOrder[room.voteIdx]===pid){castVote(ui.sel.t,rk);ui.sel=null}break}
+  case 'castr':{const rk=room.day+':r';if(ui.sel&&ui.sel.r===rk){castVote(ui.sel.t,rk);ui.sel=null}break}
+  case 'closenow':if(isHost){if(R.phase==='vote')hset({voteEndAt:Date.now()});else if(R.phase==='runoff')hset({rEndAt:Date.now()});hostTick()}break;
+  case 'next':if(isHost){if(R.winner)endGame(R.winner);else beginNight()}break;
+  case 'newgame':if(isHost)newGame();break;
+  case 'menu':ui.menu=!ui.menu;sched();break;
+  case 'pause':paused=!paused;sched();break;
+  case 'abort':if(isHost){ui.menu=false;newGame()}break;
+ }
+});
+
+/* ---------- avvio ---------- */
+async function boot(){
+ sched();
+ db=makeDb();
+ ui.loading=false;sched();
+ const sr=lg('room');
+ if(db&&sr)joinRoom(sr,true);
+}
+boot();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
