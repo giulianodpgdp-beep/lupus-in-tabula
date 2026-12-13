@@ -174,6 +174,19 @@ h1{font-size:50px}h2{font-size:27px}h3{font-size:21px}
 .count .nn{font:400 54px/1 var(--fd);color:var(--ink)}
 .count .tt{font:700 14px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .ok{color:var(--vill)}
+
+.fullcard{position:fixed;inset:0;z-index:50;background:#000;overflow:hidden;cursor:pointer}
+.fullcard .cardsvg{position:absolute;inset:0;width:100%;height:100%}
+.fullcard .cshade{position:absolute;left:0;right:0;bottom:0;height:56%;background:linear-gradient(180deg,rgba(5,4,8,0),rgba(5,4,8,.82) 38%,#050408 78%)}
+.fullcard .cframe{position:absolute;inset:7px;border:2.5px dashed rgba(241,236,222,.6);border-radius:20px;pointer-events:none;box-shadow:0 0 0 4px rgba(0,0,0,.5)}
+.fullcard.wolf .cframe{border-color:rgba(224,58,78,.9)}
+.fullcard .chint{position:absolute;top:18px;left:0;right:0;text-align:center;font:italic 400 14px var(--fa);color:#f1ecde;opacity:.8;text-shadow:0 2px 6px #000}
+.fullcard .ctxt{position:absolute;left:0;right:0;bottom:calc(var(--cb,112px) + env(safe-area-inset-bottom));padding:0 24px;text-align:center}
+.fullcard .ctxt .rn{font:400 52px/1 var(--fd);color:var(--ink);text-shadow:0 3px 0 #000,0 0 22px #000}
+.fullcard.wolf .ctxt .rn{color:var(--wolf)}
+.fullcard .ctxt p{font-size:15.5px;line-height:1.35;margin-top:6px;color:#e8e1f3;text-shadow:0 1px 6px #000}
+.fullcard .cbtns{position:absolute;left:20px;right:20px;bottom:calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.hostmenu{z-index:60}
 .bite{position:fixed;inset:0;z-index:300;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:radial-gradient(circle,rgba(110,0,12,.35),rgba(60,0,8,.94));animation:bite 4.8s ease both}
 .bite h1{font:400 64px/1 var(--fd);color:#ffd9d0;text-shadow:0 0 30px #e03a4e,0 4px 0 #000;margin:0;animation:shake .5s linear 3}
 .bite p{font:italic 400 20px var(--fa);color:#f1ecde;margin:0}
@@ -334,6 +347,124 @@ function jingle(kind,T){
   }catch(e){res()}
  });
 }
+/* ---- carte a schermo intero: scene illustrate in stile gotico storto ---- */
+const CK='#0c0a12';
+function cardBase(o){
+ const st=Array.from({length:30},(_,i)=>`<circle cx="${(i*83)%360}" cy="${(i*47)%300+8}" r="${i%6?1:1.9}" fill="#f1ecde" opacity="${.3+((i*5)%7)/10}"/>`).join('');
+ return `<defs><linearGradient id="csk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.sky[0]}"/><stop offset=".6" stop-color="${o.sky[1]}"/><stop offset="1" stop-color="${o.sky[2]||o.sky[1]}"/></linearGradient><radialGradient id="cmo"><stop offset="0" stop-color="${o.moon}" stop-opacity=".55"/><stop offset="1" stop-color="${o.moon}" stop-opacity="0"/></radialGradient><pattern id="cst" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="7" height="14" fill="#f1ecde"/><rect x="7" width="7" height="14" fill="${CK}"/></pattern><pattern id="cgs" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="6" height="12" fill="${o.acc}"/><rect x="6" width="6" height="12" fill="${CK}"/></pattern></defs>
+ <rect width="360" height="640" fill="url(#csk)"/>${st}
+ <circle cx="${o.mx}" cy="${o.my}" r="${o.mr*2.1}" fill="url(#cmo)"/><circle cx="${o.mx}" cy="${o.my}" r="${o.mr}" fill="${o.moon}"/>
+ <circle cx="${o.mx-o.mr*.3}" cy="${o.my-o.mr*.25}" r="${o.mr*.14}" fill="#0003"/><circle cx="${o.mx+o.mr*.35}" cy="${o.my+o.mr*.3}" r="${o.mr*.2}" fill="#0003"/>
+ <path d="M20 90 m0 0 a18 18 0 1 1 18 18 a11 11 0 1 1 -11 -11" stroke="${o.acc}" stroke-width="3" fill="none" opacity=".5"/><path d="M300 40 m0 0 a14 14 0 1 1 14 14 a8 8 0 1 1 -8 -8" stroke="${o.acc}" stroke-width="3" fill="none" opacity=".45"/>
+ <g fill="${CK}" stroke="#f1ecde" stroke-width="1.2" stroke-linejoin="round" opacity=".9"><path d="M60 70c5-9 12-7 15 2 3-9 10-11 15-2-6-1-9 2-15 9-6-7-9-10-15-9z"/><path d="M290 110c4-7 9-5 11 2 3-7 8-8 11-2-4 0-7 1-11 6-4-5-7-7-11-6z"/><path d="M230 40c3-5 7-4 9 1 2-5 6-6 9-1-3 0-5 1-9 4-4-3-6-4-9-4z"/></g>
+ <path d="M0 400 C60 360 130 410 200 380 C270 350 320 390 360 365 V640 H0Z" fill="#08050d"/>
+ <path d="M0 440 C80 420 140 450 220 432 C290 418 330 440 360 430 V640 H0Z" fill="#04020a"/>
+ <g opacity=".5">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${i*52-10} 640 L${i*52+22} 470" stroke="#f1ecde" stroke-width="9" opacity=".14"/>`).join('')}</g>`;
+}
+function crow(x,y,f){return `<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M0 0 C-4 -14 10 -22 22 -14 L38 -20 L28 -8 C26 4 14 10 4 8 L-2 18 L-4 8Z" fill="#05030a" stroke="#f1ecde" stroke-width="1.4" stroke-linejoin="round"/><circle cx="24" cy="-13" r="2.4" fill="#e03a4e"/></g>`}
+const CARDS_RAW={
+lupo:()=>cardBase({sky:['#150610','#3a0f1c','#1a0710'],moon:'#f2762a',mx:180,my:190,mr:112,acc:'#e03a4e'})+`
+ <g stroke="#05030a" stroke-width="4" fill="none" stroke-linecap="round"><path d="M0 330 C20 280 10 240 40 190 M30 250 C60 240 70 210 62 170 M12 300 C-6 280 -8 250 6 230" stroke-width="7"/><path d="M360 340 C340 290 352 250 322 200 M332 260 C300 250 290 220 300 180 M348 310 C366 290 368 260 354 240" stroke-width="7"/></g>
+ <g transform="translate(70 70) scale(.94)" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M30 90 L10 0 L85 55Z" fill="#1d1220" stroke="#f1ecde" stroke-width="4"/><path d="M190 90 L210 0 L135 55Z" fill="#1d1220" stroke="#f1ecde" stroke-width="4"/>
+  <path d="M33 76 L22 24 L68 56Z" fill="#7a1f2c"/><path d="M187 76 L198 24 L152 56Z" fill="#7a1f2c"/>
+  <path d="M30 90 C25 55 195 55 190 90 L212 118 L186 124 L204 156 L172 156 L180 190 C160 215 135 232 110 248 C85 232 60 215 40 190 L48 156 L16 156 L34 124 L8 118Z" fill="#1d1220" stroke="#f1ecde" stroke-width="4"/>
+  <path d="M70 150 C80 118 140 118 150 150 C150 190 130 215 110 226 C90 215 70 190 70 150Z" fill="#33203a" stroke="#f1ecde" stroke-width="3"/>
+  <path d="M46 102 L102 114 L54 138Z" fill="#e03a4e" stroke="#05030a" stroke-width="3"/><path d="M174 102 L118 114 L166 138Z" fill="#e03a4e" stroke="#05030a" stroke-width="3"/>
+  <ellipse cx="82" cy="118" rx="5" ry="11" fill="#fff3b0" transform="rotate(-18 82 118)"/><ellipse cx="138" cy="118" rx="5" ry="11" fill="#fff3b0" transform="rotate(18 138 118)"/><path d="M82 110 v16 M138 110 v16" stroke="#05030a" stroke-width="3"/>
+  <path d="M38 94 L102 106 M182 94 L118 106" stroke="#f1ecde" stroke-width="5"/>
+  <path d="M92 158 Q110 148 128 158 Q124 178 110 186 Q96 178 92 158Z" fill="#05030a" stroke="#f1ecde" stroke-width="2.5"/><ellipse cx="104" cy="160" rx="6" ry="3" fill="#f1ecde" opacity=".6"/>
+  <path d="M110 186 V204" stroke="#f1ecde" stroke-width="3"/><path d="M64 200 Q110 238 156 200" stroke="#f1ecde" stroke-width="4" fill="#05030a"/>
+  <path d="M76 206 l8 24 l9 -20Z M127 210 l9 20 l8 -24Z M98 218 l6 14 l6 -14Z" fill="#f1ecde" stroke="#05030a" stroke-width="2"/>
+  <path d="M56 154 l26 22 M62 170 l8 -8 M70 178 l8 -8 M78 184 l8 -8" stroke="#f1ecde" stroke-width="3"/>
+  <path d="M150 164 l8 -4 M156 170 l8 -4" stroke="#f1ecde" stroke-width="2.5"/>
+  <path d="M24 130 l-30 -6 M26 142 l-34 6 M196 130 l30 -6 M194 142 l34 6" stroke="#f1ecde" stroke-width="2.5"/>
+  <path d="M30 232 C70 270 150 270 190 232 L194 262 C150 296 70 296 26 262Z" fill="url(#cst)" stroke="#05030a" stroke-width="3"/>
+ </g>
+ ${crow(40,120,1)}${crow(330,150,-1)}`,
+contadino:()=>cardBase({sky:['#0f1a18','#27403a','#14201c'],moon:'#e9e2b0',mx:262,my:104,mr:52,acc:'#6fbf8b'})+`
+ <g transform="translate(28 36) scale(.98)" stroke-linejoin="round" stroke-linecap="round">
+  <rect x="146" y="70" width="8" height="300" fill="#6b5535" stroke="${CK}" stroke-width="3"/>
+  <rect x="14" y="128" width="272" height="9" rx="3" fill="#6b5535" stroke="${CK}" stroke-width="3"/>
+  <path d="M96 124 L12 114 L16 150 L96 152Z" fill="url(#cgs)" stroke="#f1ecde" stroke-width="3"/><path d="M204 124 L288 114 L284 150 L204 152Z" fill="url(#cgs)" stroke="#f1ecde" stroke-width="3"/>
+  <path d="M12 120 l-18 -10 M12 132 l-20 2 M14 146 l-18 12 M288 120 l18 -10 M288 132 l20 2 M286 146 l18 12" stroke="#d6b45a" stroke-width="3.5"/>
+  <path d="M94 124 L206 124 L218 262 L82 262Z" fill="url(#cgs)" stroke="#f1ecde" stroke-width="3.5"/>
+  <rect x="108" y="176" width="34" height="30" fill="#8a4a2a" stroke="#f1ecde" stroke-width="2.5" transform="rotate(-6 125 191)"/><path d="M112 180 l26 22 M138 180 l-26 22" stroke="#f1ecde" stroke-width="1.8" transform="rotate(-6 125 191)"/>
+  <path d="M150 128 V262" stroke="#f1ecde" stroke-width="2.5" stroke-dasharray="5 5"/><circle cx="158" cy="160" r="5" fill="#d6b45a" stroke="${CK}" stroke-width="2"/><circle cx="158" cy="196" r="5" fill="#d6b45a" stroke="${CK}" stroke-width="2"/><circle cx="158" cy="232" r="5" fill="#d6b45a" stroke="${CK}" stroke-width="2"/>
+  <path d="M90 262 L146 262 L142 342 L98 342Z" fill="#2c2238" stroke="#f1ecde" stroke-width="3"/><path d="M154 262 L210 262 L202 342 L158 342Z" fill="#2c2238" stroke="#f1ecde" stroke-width="3"/>
+  <rect x="166" y="290" width="26" height="24" fill="#6fbf8b" stroke="${CK}" stroke-width="2" transform="rotate(8 179 302)"/>
+  <path d="M98 342 l-16 12 M110 344 l-10 16 M130 344 l-4 16 M186 344 l4 16 M200 342 l12 14 M170 344 l-2 16" stroke="#d6b45a" stroke-width="3.5"/>
+  <circle cx="150" cy="78" r="50" fill="#cbbf98" stroke="#f1ecde" stroke-width="3.5"/>
+  <path d="M104 96 C120 118 180 118 196 96" stroke="${CK}" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+  <circle cx="130" cy="74" r="10" fill="${CK}"/><circle cx="172" cy="74" r="10" fill="${CK}"/><path d="M124 68 l12 12 M136 68 l-12 12 M166 68 l12 12 M178 68 l-12 12" stroke="#f1ecde" stroke-width="2.5"/>
+  <path d="M150 82 l-6 14 h12z" fill="#b5a878" stroke="${CK}" stroke-width="2"/>
+  <path d="M116 102 Q150 124 184 102" stroke="${CK}" stroke-width="3.5" fill="none"/><path d="M124 104 v-8 M134 110 v-8 M146 113 v-8 M158 113 v-8 M168 110 v-8 M178 105 v-8" stroke="${CK}" stroke-width="2.5"/>
+  <g transform="rotate(-9 150 44)"><path d="M72 46 C112 24 190 24 232 50 C190 68 112 68 72 46Z" fill="#8a7a3a" stroke="#f1ecde" stroke-width="3"/><path d="M104 40 C106 -8 196 -8 198 40Z" fill="#8a7a3a" stroke="#f1ecde" stroke-width="3"/><path d="M104 36 C130 44 172 44 198 36 L198 28 C172 36 130 36 104 28Z" fill="#6a3a7a"/><rect x="168" y="6" width="22" height="20" fill="#6fbf8b" stroke="${CK}" stroke-width="2"/><path d="M172 10 l14 12 M186 10 l-14 12" stroke="${CK}" stroke-width="2"/><path d="M118 8 l-6 -16 M130 2 l0 -18 M142 -2 l6 -16" stroke="#d6b45a" stroke-width="3"/></g>
+  <g transform="translate(-10 340)"><ellipse cx="60" cy="24" rx="40" ry="30" fill="#f26a1b" stroke="${CK}" stroke-width="3.5"/><path d="M60 -4 C46 8 46 40 60 52 M60 -4 C74 8 74 40 60 52 M34 6 C28 22 30 34 36 44 M86 6 C92 22 90 34 84 44" stroke="${CK}" stroke-width="2" fill="none"/><path d="M60 -4 l4 -16" stroke="#6fbf8b" stroke-width="6"/><path d="M42 16 l12 4 l-8 8Z M78 16 l-12 4 l8 8Z" fill="#fff3b0"/><path d="M42 36 Q60 46 78 36 l-6 -6 l-6 6 l-6 -6 l-6 6 l-6 -6Z" fill="#fff3b0"/></g>
+  <g transform="translate(214 352)"><ellipse cx="50" cy="20" rx="34" ry="26" fill="#f26a1b" stroke="${CK}" stroke-width="3.5"/><path d="M50 -4 C38 6 38 34 50 44 M50 -4 C62 6 62 34 50 44" stroke="${CK}" stroke-width="2" fill="none"/><path d="M50 -4 l3 -14" stroke="#6fbf8b" stroke-width="5"/><path d="M36 12 l10 3 l-6 7Z M64 12 l-10 3 l6 7Z" fill="#fff3b0"/><path d="M36 30 Q50 38 64 30 l-5 -5 l-5 5 l-4 -5 l-5 5Z" fill="#fff3b0"/></g>
+  ${crow(34,108,1)}${crow(258,106,-1)}
+  <path d="M-10 420 C0 380 4 340 -4 300 M10 424 C14 392 22 360 12 320 M320 420 C312 380 306 340 316 300 M300 424 C298 392 290 360 302 320" stroke="#d6b45a" stroke-width="3.5" fill="none"/>
+ </g>`,
+veggente:()=>cardBase({sky:['#12081f','#2a1450','#170a2c'],moon:'#cdb7ff',mx:70,my:92,mr:34,acc:'#b07cff'})+`
+ <g transform="translate(0 14)" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="180" cy="290" r="150" fill="none" stroke="#b07cff" stroke-width="2.5" stroke-dasharray="3 9" opacity=".6"/><circle cx="180" cy="290" r="122" fill="none" stroke="#b07cff" stroke-width="1.5" stroke-dasharray="14 8" opacity=".35"/>
+  <path d="M180 42 C120 52 100 134 108 212 L252 212 C260 134 240 52 180 42Z" fill="#150a26" stroke="#f1ecde" stroke-width="3.5"/>
+  <path d="M108 212 C68 262 44 330 36 392 L324 392 C316 330 292 262 252 212Z" fill="#1a0e30" stroke="#f1ecde" stroke-width="3.5"/>
+  <path d="M60 330 C90 316 110 340 140 330 M220 330 C250 340 270 316 300 330 M84 366 C120 350 150 374 180 360 C210 374 240 350 276 366" stroke="#b07cff" stroke-width="2.5" fill="none" opacity=".7"/>
+  <ellipse cx="180" cy="134" rx="40" ry="50" fill="#000" stroke="#7a52c8" stroke-width="2.5"/>
+  <ellipse cx="164" cy="128" rx="8" ry="4.5" fill="#d9c2ff" transform="rotate(12 164 128)"/><ellipse cx="196" cy="128" rx="8" ry="4.5" fill="#d9c2ff" transform="rotate(-12 196 128)"/>
+  <path d="M148 80 C150 92 156 96 166 96" stroke="#b07cff" stroke-width="2.5" fill="none"/>
+  <circle cx="180" cy="282" r="92" fill="#b07cff" opacity=".2"/>
+  <circle cx="180" cy="282" r="64" fill="#2a1054" stroke="#f1ecde" stroke-width="4"/><circle cx="180" cy="282" r="64" fill="#7a3ee0" opacity=".35"/>
+  <path d="M130 282 Q180 236 230 282 Q180 328 130 282Z" fill="#f1ecde" stroke="${CK}" stroke-width="2.5"/><circle cx="180" cy="282" r="22" fill="#b07cff" stroke="${CK}" stroke-width="2.5"/>
+  <path d="M180 282 m0 -3 a3 3 0 1 1 -3 3 a7 7 0 1 1 7 -7 a11 11 0 1 1 -11 11" stroke="${CK}" stroke-width="3" fill="none"/>
+  <path d="M142 232 q-6 -10 -2 -18 M156 224 q-2 -12 4 -18 M204 224 q2 -12 -4 -18 M218 232 q6 -10 2 -18" stroke="#d9c2ff" stroke-width="2.5" fill="none"/>
+  <path d="M86 304 C80 340 110 358 138 346 M98 296 l-12 18 M106 316 l-10 14 M116 330 l-8 12" stroke="#f1ecde" stroke-width="4" fill="none"/><path d="M274 304 C280 340 250 358 222 346 M262 296 l12 18 M254 316 l10 14 M244 330 l8 12" stroke="#f1ecde" stroke-width="4" fill="none"/>
+  <g transform="translate(40 150) rotate(-16)"><rect width="52" height="80" rx="7" fill="#1a1030" stroke="#f1ecde" stroke-width="3"/><path d="M26 22 l5 12 12 2 -9 8 3 12 -11 -7 -11 7 3 -12 -9 -8 12 -2Z" fill="#b07cff"/><path d="M8 66 h36" stroke="#f1ecde" stroke-width="2"/></g>
+  <g transform="translate(276 120) rotate(15)"><rect width="52" height="80" rx="7" fill="#1a1030" stroke="#f1ecde" stroke-width="3"/><path d="M34 22 a16 16 0 1 0 0 34 a12 12 0 1 1 0 -34Z" fill="#cdb7ff"/><path d="M8 66 h36" stroke="#f1ecde" stroke-width="2"/></g>
+  <g fill="#cdb7ff"><path d="M300 250 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3Z"/><path d="M52 270 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z"/><path d="M240 60 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z"/></g>
+  <g transform="translate(34 360)"><rect x="-8" y="0" width="16" height="30" fill="#e9e2cf" stroke="${CK}" stroke-width="2"/><path d="M0 0 C-10 -12 -2 -20 0 -26 C6 -18 10 -10 0 0Z" fill="#f26a1b"/></g><g transform="translate(326 360)"><rect x="-8" y="0" width="16" height="30" fill="#e9e2cf" stroke="${CK}" stroke-width="2"/><path d="M0 0 C-10 -12 -2 -20 0 -26 C6 -18 10 -10 0 0Z" fill="#f26a1b"/></g>
+ </g>`,
+guardia:()=>cardBase({sky:['#1a1408','#33280f','#1a1408'],moon:'#ffe7a0',mx:90,my:110,mr:46,acc:'#e8b64c'})+`
+ <g stroke-linejoin="round" stroke-linecap="round">
+  ${[0,1,2,3,4,5,6,7,8,9].map(i=>{const x=10+i*37,h=[0,12,-8,18,-4,10,-12,16,-2,8][i];return `<rect x="${x}" y="${140+h}" width="9" height="270" fill="#1a1426" stroke="#f1ecde" stroke-width="2"/><path d="M${x-3} ${140+h} L${x+4.5} ${112+h} L${x+12} ${140+h}Z" fill="#1a1426" stroke="#f1ecde" stroke-width="2"/>`}).join('')}
+  <rect x="0" y="232" width="360" height="9" fill="#1a1426" stroke="#f1ecde" stroke-width="2"/><rect x="0" y="340" width="360" height="9" fill="#1a1426" stroke="#f1ecde" stroke-width="2"/>
+  <g transform="translate(300 56)"><path d="M0 0 V360" stroke="#8a7a5a" stroke-width="7"/><path d="M0 -10 L-8 20 L8 20Z" fill="#cfc8b0" stroke="${CK}" stroke-width="2.5"/><path d="M3 30 C48 14 62 64 20 86 L3 74Z" fill="#cfc8b0" stroke="${CK}" stroke-width="3"/><path d="M-3 34 C-30 40 -34 62 -3 72Z" fill="#cfc8b0" stroke="${CK}" stroke-width="3"/></g>
+  <path d="M180 62 C150 20 196 -4 240 8 C206 20 220 40 188 62Z" fill="#e03a4e" stroke="${CK}" stroke-width="3" transform="translate(0 40)"/>
+  <path d="M122 160 C122 94 238 94 238 160 L242 232 L118 232Z" fill="#2a2238" stroke="#f1ecde" stroke-width="4"/>
+  <rect x="176" y="98" width="8" height="134" fill="#f1ecde" opacity=".5"/>
+  <rect x="130" y="150" width="100" height="16" rx="3" fill="#000" stroke="#f1ecde" stroke-width="2"/><circle cx="156" cy="158" r="4.5" fill="#ffe08a"/><circle cx="204" cy="158" r="4.5" fill="#ffe08a"/>
+  <path d="M150 200 h60 M144 214 h72" stroke="#f1ecde" stroke-width="2.5"/>
+  <path d="M124 232 L236 232 L252 372 L108 372Z" fill="url(#cst)" stroke="#f1ecde" stroke-width="4"/>
+  <ellipse cx="110" cy="240" rx="30" ry="16" fill="#8a7a3a" stroke="#f1ecde" stroke-width="3.5" transform="rotate(-12 110 240)"/><ellipse cx="250" cy="240" rx="30" ry="16" fill="#8a7a3a" stroke="#f1ecde" stroke-width="3.5" transform="rotate(12 250 240)"/>
+  <path d="M180 252 L268 274 C276 340 246 400 180 432 C114 400 84 340 92 274Z" fill="#150f22" stroke="#e8b64c" stroke-width="6"/>
+  <path d="M180 262 L258 282 C264 340 238 392 180 420 C122 392 96 340 102 282Z" fill="url(#cgs)" opacity=".55"/>
+  <path d="M180 392 C124 350 138 304 180 330 C222 304 236 350 180 392Z" fill="#e03a4e" stroke="${CK}" stroke-width="4"/>
+  <path d="M180 330 l-9 14 12 9 -9 18" stroke="${CK}" stroke-width="3" fill="none"/><path d="M146 322 l9 4 M150 314 l9 4 M214 322 l-9 4 M210 314 l-9 4" stroke="${CK}" stroke-width="2.5"/>
+  <circle cx="180" cy="274" r="7" fill="#e8b64c" stroke="${CK}" stroke-width="2"/>
+ </g>`,
+medium:()=>cardBase({sky:['#04141a','#0e3a3c','#06181c'],moon:'#c8fff0',mx:180,my:196,mr:150,acc:'#7fe3c8'})+`
+ <g stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="180" cy="210" r="168" fill="none" stroke="#7fe3c8" stroke-width="2" stroke-dasharray="4 10" opacity=".55"/>
+  <path d="M10 366 L350 366 L360 410 L0 410Z" fill="url(#cst)" stroke="#f1ecde" stroke-width="3.5"/><path d="M0 366 L360 366" stroke="#7fe3c8" stroke-width="3"/>
+  <g transform="translate(36 176)" opacity=".92"><path d="M0 0 C-34 0 -44 44 -40 98 L-40 150 L-24 134 L-8 152 L8 134 L24 152 L38 136 L38 98 C42 44 32 0 0 0Z" fill="#dffaf1" fill-opacity=".85" stroke="#7fe3c8" stroke-width="3"/><ellipse cx="-14" cy="52" rx="8" ry="12" fill="${CK}"/><ellipse cx="14" cy="52" rx="8" ry="12" fill="${CK}"/><ellipse cx="0" cy="82" rx="7" ry="10" fill="${CK}"/></g>
+  <g transform="translate(318 150) scale(.82)" opacity=".9"><path d="M0 0 C-34 0 -44 44 -40 98 L-40 150 L-24 134 L-8 152 L8 134 L24 152 L38 136 L38 98 C42 44 32 0 0 0Z" fill="#dffaf1" fill-opacity=".85" stroke="#7fe3c8" stroke-width="3"/><ellipse cx="-14" cy="52" rx="8" ry="12" fill="${CK}"/><ellipse cx="14" cy="52" rx="8" ry="12" fill="${CK}"/><path d="M-14 86 Q0 100 14 86" stroke="${CK}" stroke-width="4" fill="none"/></g>
+  <path d="M110 230 C104 120 258 120 250 230 C250 266 230 274 226 306 L134 306 C130 274 110 266 110 230Z" fill="#e9e2cf" stroke="${CK}" stroke-width="4"/>
+  <path d="M196 140 l-12 24 14 12 -10 22" stroke="${CK}" stroke-width="3.5" fill="none"/>
+  <circle cx="150" cy="232" r="26" fill="${CK}"/><circle cx="210" cy="232" r="26" fill="${CK}"/><circle cx="150" cy="232" r="8" fill="#7fe3c8"/><circle cx="210" cy="232" r="8" fill="#7fe3c8"/>
+  <path d="M180 252 l-13 30 h26z" fill="${CK}"/>
+  <path d="M134 306 v38 h92 v-38" fill="#e9e2cf" stroke="${CK}" stroke-width="4"/><path d="M157 306 v38 M180 306 v38 M203 306 v38" stroke="${CK}" stroke-width="3"/>
+  <rect x="168" y="100" width="24" height="52" fill="#cfc8b0" stroke="${CK}" stroke-width="3"/><path d="M170 112 q-5 12 0 18 M190 108 q5 14 0 22" stroke="${CK}" stroke-width="2.5" fill="none"/>
+  <path d="M180 100 C164 82 174 70 180 56 C188 72 198 84 180 100Z" fill="#f26a1b" stroke="#ffe08a" stroke-width="2.5"/>
+  <path d="M180 52 C160 40 200 30 176 14 C200 20 190 4 206 -2" stroke="#7fe3c8" stroke-width="3" fill="none" opacity=".8"/>
+  ${[[64,334],[296,334]].map(([x,y])=>`<g transform="translate(${x} ${y})"><rect x="-11" y="0" width="22" height="32" fill="#e9e2cf" stroke="${CK}" stroke-width="3"/><path d="M-11 6 q-6 12 0 18 M11 4 q6 14 0 22" stroke="${CK}" stroke-width="2" fill="none"/><path d="M0 -2 C-12 -16 -4 -24 0 -34 C8 -24 14 -14 0 -2Z" fill="#f26a1b" stroke="#ffe08a" stroke-width="2"/></g>`).join('')}
+  <path d="M64 296 C48 270 84 262 66 236 C54 218 80 208 70 190" stroke="#7fe3c8" stroke-width="3" fill="none" opacity=".6"/><path d="M296 296 C312 270 276 262 294 236 C306 218 280 208 290 190" stroke="#7fe3c8" stroke-width="3" fill="none" opacity=".6"/>
+ </g>`
+};
+const CARDBACK=()=>cardBase({sky:['#0c0a12','#1d1330','#0c0a12'],moon:'#f26a1b',mx:180,my:200,mr:70,acc:'#f26a1b'})+`<g fill="none" stroke="#f1ecde" stroke-width="3" opacity=".8"><path d="M180 200 m0 -4 a4 4 0 1 1 -4 4 a10 10 0 1 1 10 -10 a18 18 0 1 1 -18 18 a28 28 0 1 1 28 -28 a40 40 0 1 1 -40 40"/></g><text x="180" y="300" text-anchor="middle" font-family="Pirata One,Georgia,serif" font-size="110" fill="#f1ecde" opacity=".9">?</text>`;
+
+function cardWrap(f){return ()=>{const t=f(),m='<g opacity=".5">',i=t.indexOf(m),j=t.indexOf('</g>',i)+4;return t.slice(0,j)+'<g transform="translate(36 16) scale(.8)">'+t.slice(j)+'</g>'}}
+const CARDS={};Object.keys(CARDS_RAW).forEach(k=>CARDS[k]=cardWrap(CARDS_RAW[k]));
 const STEPS=['guardia','lupi','veggente','medium'];
 const STEPROLE={guardia:'guardia',lupi:'lupo',veggente:'veggente',medium:'medium'};
 const SAY={
@@ -850,12 +981,16 @@ function vReveal(){
  const r=ROLES[m.role],wolf=m.role==='lupo';
  const mates=wolf?ordered().filter(id=>id!==pid&&P[id].role==='lupo'):[];
  const ready=ordered().filter(id=>P[id].ready).length,n=ordered().length;
- let h='<div><h2>Il tuo ruolo</h2><p class="mute small">Tocca la carta per vederla o nasconderla. Non farla vedere a nessuno.</p></div>';
- h+='<div class="rolecard'+(wolf?' wolf':'')+'" data-a="flip" role="button" tabindex="0">'+(ui.showRole?
-  '<div class="art">'+ART[m.role]+'</div><div class="rn">'+esc(r.n)+'</div><p>'+esc(r.d)+'</p>'+(wolf?'<p class="small" style="color:var(--wolf)">'+(mates.length?'Gli altri lupi: '+mates.map(id=>esc(nm(id))).join(', ')+'.':'Sei l’unico lupo.')+'</p>':''):
-  '<div class="rn" style="color:var(--mute)">Tocca per scoprire</div>')+'</div>';
- h+=m.ready?'<p class="mute" style="text-align:center">Fatto. Aspetto gli altri ('+ready+' su '+n+').</p>':'<button class="btn" data-a="ready">Ho visto, nascondi</button>';
- if(isHost)h+='<button class="btn'+(ready<n?' ghost':'')+'" data-a="night">Fai calare la notte</button>';
+ const show=ui.showRole;
+ let h='<div class="fullcard'+(wolf&&show?' wolf':'')+'" data-a="flip" role="button" tabindex="0" style="--cb:'+(isHost?'158px':'112px')+'">'+
+  '<svg class="cardsvg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+(show?CARDS[m.role]():CARDBACK())+'</svg>'+
+  '<div class="cshade"></div><div class="cframe"></div>'+
+  '<div class="chint">'+(show?'Tocca per nascondere la carta':'Il tuo ruolo è coperto')+'</div>'+
+  '<div class="ctxt">'+(show?
+   '<div class="rn"'+(r.n.length>12?' style="font-size:38px"':'')+'>'+esc(r.n)+'</div><p>'+esc(r.d)+'</p>'+(wolf?'<p style="color:#ff8d9a;font-weight:700">'+(mates.length?'Gli altri lupi: '+mates.map(id=>esc(nm(id))).join(', ')+'.':'Sei l’unico lupo.')+'</p>':''):
+   '<div class="rn" style="color:var(--mute);font-size:38px">Tocca per scoprire</div><p>Non farla vedere a nessuno.</p>')+'</div>'+
+  '<div class="cbtns">'+(m.ready?'<p class="mute" style="text-align:center;margin:0">Fatto. Aspetto gli altri ('+ready+' su '+n+').</p>':'<button class="btn" data-a="ready">Ho visto, nascondi</button>')+
+  (isHost?'<button class="btn'+(ready<n?' ghost':'')+'" data-a="night">Fai calare la notte</button>':'')+'</div></div>';
  return h;
 }
 function pickGrid(ids,act,opts){
