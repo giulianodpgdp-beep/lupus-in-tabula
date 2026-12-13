@@ -130,6 +130,50 @@ h2{font-size:34px}h3{font-size:24px}
 .chip{font-family:var(--fb)}
 .chip.ok{background:#173a26;color:#9fe0b6}.chip.dead{background:#43161d;color:#f3a3ad}
 details summary{color:var(--mute)}
+
+/* Compatto: ogni schermata sta nello schermo, senza scorrere la pagina. Solo le liste lunghe scorrono dentro il loro riquadro. */
+html,body{height:100dvh;overflow:hidden}
+#app{height:100dvh;min-height:0;overflow:hidden;gap:8px;padding:max(10px,env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom))}
+#app>*{flex:none;min-height:0}
+#app>.plist,#app>.scr,#app>.grid{flex:0 1 auto;overflow:auto;min-height:72px}
+#app>.plist.fl,#app>.scr.fl{flex:1 1 0}
+#app>.plist.fl,#app>.scr.fl{flex:1 1 0}
+h1{font-size:50px}h2{font-size:27px}h3{font-size:21px}
+.btn{padding:12px 16px;font-size:16px}
+.btn.sm{padding:6px 10px;font-size:13px}
+.card{padding:12px 14px;outline-offset:-6px;gap:6px}
+.plist{gap:6px}.plist li{padding:6px 10px}
+.pick{padding:8px 8px;min-height:42px;font-size:16px}
+.grid{gap:8px}
+.code{font-size:46px}
+.say{font-size:22px}
+.table{width:min(100%,21dvh);margin:0 auto}
+.table .seat{width:24px;height:24px;margin:-12px 0 0 -12px;font-size:10px}
+.table .mid{display:none}
+.night{min-height:0!important;flex:1 1 auto!important;gap:10px}
+.night .stack{min-height:0;overflow:auto;gap:8px}
+.home{padding-top:0;gap:9px;flex:1 1 auto;justify-content:center;min-height:0}
+.home .scene{max-height:15dvh;width:auto;margin:0 auto}
+.home .stripes{height:8px;margin:0 -14px}
+.rolecard{min-height:0;padding:12px 14px;gap:8px;flex:1 1 auto;justify-content:center;overflow:hidden}
+.rolecard .art svg{max-width:min(170px,22dvh)}
+.rolecard .rn{font-size:38px}
+.rolecard p{font-size:15px;line-height:1.35}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.chips span{border:1.5px dashed #6b5a85;border-radius:99px;padding:4px 10px;font:700 12px var(--fb);letter-spacing:.03em;color:var(--ink);background:#150f20}
+.tip{border:2px solid var(--lamp);border-radius:14px;background:#1b1022;padding:8px 12px;text-align:center;outline:1.5px dashed #54456a;outline-offset:-6px}
+.tip b{display:block;font:400 17px var(--fd);letter-spacing:.06em;color:var(--lamp);margin-bottom:2px}
+.tip span{font:italic 400 15px/1.3 var(--fa);color:var(--ink)}
+.deck{display:flex;flex-direction:row;justify-content:space-around;gap:4px;padding:10px 6px}
+.deck .rl{display:flex;flex-direction:column;align-items:center;gap:3px;font:700 11px var(--fb);color:var(--ink);min-width:0}
+.deck .ic{position:relative;width:54px;height:54px;border-radius:50%;border:2px dashed #6b5a85;background:#150f20;display:grid;place-items:center;overflow:hidden}
+.deck .ic.w{border-color:var(--wolf)}
+.deck .ic svg{width:60px;height:auto}
+.deck .bd{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--lamp);color:var(--lamp-ink);display:grid;place-items:center;font:700 13px var(--fb);border:2px solid var(--bg)}
+.count{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.count .nn{font:400 54px/1 var(--fd);color:var(--ink)}
+.count .tt{font:700 14px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.ok{color:var(--vill)}
 </style>
 
 <script>
@@ -683,36 +727,46 @@ function rulesHTML(){return '<div class="card rules"><h3>Regole in breve</h3>'+
  '<p><b>Ballottaggio.</b> Vanno i 2 più votati, o più se c’è parità per il secondo posto. Votano gli altri, tutti insieme e in segreto. In caso di parità decide una moneta.</p>'+
  '<p><b>Vittoria.</b> I contadini vincono se muoiono tutti i lupi. I lupi vincono quando sono pari o più dei vivi.</p></div>'}
 
+const HOMESCENE='<svg class="scene" viewBox="0 0 360 158" aria-hidden="true" focusable="false"><circle cx="262" cy="64" r="52" fill="none" stroke="#f26a1b" stroke-width="1.5" stroke-dasharray="2 6" opacity=".6"/><circle cx="262" cy="64" r="44" fill="#f26a1b"/><circle cx="248" cy="52" r="7" fill="#d9560f"/><circle cx="276" cy="80" r="9" fill="#d9560f"/><circle cx="272" cy="44" r="4" fill="#d9560f"/><g fill="#0c0a12" stroke="#f1ecde" stroke-width="1.2" stroke-linejoin="round"><path d="M236 58c6-9 13-7 16 2 3-9 10-11 16-2-6-1-10 2-16 9-6-7-10-10-16-9z"/><path d="M60 34c5-7 11-5 13 2 3-7 9-9 13-2-5-1-8 1-13 7-5-6-8-8-13-7z"/><path d="M120 58c4-5 8-4 10 1 2-5 7-6 10-1-4 0-6 1-10 5-4-4-6-6-10-5z"/></g><g fill="#f1ecde"><circle cx="30" cy="22" r="1.4"/><circle cx="150" cy="18" r="1.2"/><circle cx="190" cy="40" r="1.4"/><circle cx="330" cy="28" r="1.2"/><circle cx="104" cy="92" r="1.1"/></g><g fill="none" stroke="#f1ecde" stroke-width="1.5" stroke-linecap="round"><path d="M10 150C12 130 5 118 13 100M13 114C21 106 23 98 19 90M11 126C3 120 1 112 5 106"/><path d="M236 150C232 128 242 116 234 94M236 112C246 108 250 100 248 92M235 126C226 122 222 114 224 106"/></g><g fill="#0c0a12" stroke="#f1ecde" stroke-width="1.5" stroke-linejoin="round"><path d="M26 150l3-38 18-27 21 25-2 40z"/><path d="M92 150l2-50 12-32 12 32 4 50z"/><path d="M150 150v-30l22-22 24 26v26z"/><path d="M180 104v-14h8v20"/><path d="M296 150v-32l18-22 24 24v30z"/></g><g fill="#f26a1b"><rect x="42" y="118" width="8" height="10" rx="1"/><rect x="103" y="104" width="6" height="9" rx="1"/><rect x="168" y="124" width="9" height="9" rx="1"/><rect x="312" y="122" width="8" height="10" rx="1"/></g><path d="M0 151H360" stroke="#f1ecde" stroke-width="1.5" stroke-dasharray="6 5"/></svg>';
+const TIPS=['Di notte tieni gli occhi chiusi finché il narratore non ti chiama.','Il voto parte dal primo vivo a destra del morto della notte.','Un lupo che finge bene vale tre contadini.','Metti il telefono in carica: la partita può durare a lungo.'];
+const TIP=TIPS[Math.floor(Math.random()*TIPS.length)];
 function vHome(){
- return '<div class="home"><svg class="scene" viewBox="0 0 360 158" aria-hidden="true" focusable="false"><circle cx="262" cy="64" r="52" fill="none" stroke="#f26a1b" stroke-width="1.5" stroke-dasharray="2 6" opacity=".6"/><circle cx="262" cy="64" r="44" fill="#f26a1b"/><circle cx="248" cy="52" r="7" fill="#d9560f"/><circle cx="276" cy="80" r="9" fill="#d9560f"/><circle cx="272" cy="44" r="4" fill="#d9560f"/><g fill="#0c0a12" stroke="#f1ecde" stroke-width="1.2" stroke-linejoin="round"><path d="M236 58c6-9 13-7 16 2 3-9 10-11 16-2-6-1-10 2-16 9-6-7-10-10-16-9z"/><path d="M60 34c5-7 11-5 13 2 3-7 9-9 13-2-5-1-8 1-13 7-5-6-8-8-13-7z"/><path d="M120 58c4-5 8-4 10 1 2-5 7-6 10-1-4 0-6 1-10 5-4-4-6-6-10-5z"/></g><g fill="#f1ecde"><circle cx="30" cy="22" r="1.4"/><circle cx="150" cy="18" r="1.2"/><circle cx="190" cy="40" r="1.4"/><circle cx="330" cy="28" r="1.2"/><circle cx="104" cy="92" r="1.1"/></g><g fill="none" stroke="#f1ecde" stroke-width="1.5" stroke-linecap="round"><path d="M10 150C12 130 5 118 13 100M13 114C21 106 23 98 19 90M11 126C3 120 1 112 5 106"/><path d="M236 150C232 128 242 116 234 94M236 112C246 108 250 100 248 92M235 126C226 122 222 114 224 106"/></g><g fill="#0c0a12" stroke="#f1ecde" stroke-width="1.5" stroke-linejoin="round"><path d="M26 150l3-38 18-27 21 25-2 40z"/><path d="M92 150l2-50 12-32 12 32 4 50z"/><path d="M150 150v-30l22-22 24 26v26z"/><path d="M180 104v-14h8v20"/><path d="M296 150v-32l18-22 24 24v30z"/></g><g fill="#f26a1b"><rect x="42" y="118" width="8" height="10" rx="1"/><rect x="103" y="104" width="6" height="9" rx="1"/><rect x="168" y="124" width="9" height="9" rx="1"/><rect x="312" y="122" width="8" height="10" rx="1"/></g><path d="M0 151H360" stroke="#f1ecde" stroke-width="1.5" stroke-dasharray="6 5"/></svg><div class="stripes"></div><div><h1>Lupus <em>in</em> Tabula</h1><p class="mute" style="margin-top:10px">Il villaggio dorme. Un telefono parla per tutti.</p></div>'+
+ const sc=s=>s;
+ return '<div class="home">'+HOMESCENE+'<div class="stripes"></div><div style="text-align:center"><h1>Lupus <em>in</em> Tabula</h1></div>'+
+ '<div class="chips"><span>6–20 giocatori</span><span>5 ruoli</span><span>Un telefono a testa</span></div>'+
+ '<div class="tip"><b>Consiglio del narratore</b><span>'+esc(TIP)+'</span></div>'+
  '<label>Il tuo nome<input id="inName" maxlength="14" autocomplete="off" value="'+esc(ui.name)+'"></label>'+
  '<button class="btn" data-a="create"'+(ui.busy?' disabled':'')+'>Crea una partita</button>'+
- '<div class="or">oppure entra con il codice</div>'+
  '<div class="row"><input id="inCode" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="CODICE" value="'+esc(ui.code)+'" style="text-transform:uppercase;letter-spacing:.2em;text-align:center"><button class="btn ghost" data-a="join"'+(ui.busy?' disabled':'')+'>Entra</button></div>'+
- (ui.err?'<p class="err">'+esc(ui.err)+'</p>':'')+
- (ui.loading?'<p class="small mute">Mi collego…</p>':(!db?'<p class="err small">Non riesco a collegarmi al server. Controlla la connessione e ricarica.</p>':''))+
- (dip?'<button class="btn ghost" data-a="install">Installa l’app</button>':'<p class="small mute">Per averla come app: dal menu del browser scegli “Aggiungi a schermata Home” (su iPhone: Condividi, poi “Aggiungi a Home”).</p>')+'<button class="link" data-a="rules">Regole</button>'+(ui.rules?rulesHTML():'')+'</div>';
+ (ui.err?'<p class="err small" style="text-align:center">'+esc(ui.err)+'</p>':'')+
+ (ui.loading?'<p class="small mute" style="text-align:center">Mi collego…</p>':(!db?'<p class="err small" style="text-align:center">Non riesco a collegarmi al server. Controlla la connessione e ricarica.</p>':''))+
+ '<div class="row" style="justify-content:center;gap:0"><button class="link" data-a="rules">Regole</button>'+(dip?'<button class="link" data-a="install">Installa l’app</button>':'')+'</div></div>'+
+ (ui.rules?'<div class="drawer" data-a="rules"><div data-a="stop" style="width:100%;max-width:520px;max-height:88dvh;overflow:auto;background:var(--bg);padding:10px;border-radius:20px 20px 0 0">'+rulesHTML()+'<button class="btn ghost" data-a="rules" style="margin-top:8px">Chiudi</button></div></div>':'');
 }
 function selectHTML(k,val){
  return '<label>'+LABELS[k]+'<select data-s="'+k+'">'+OPTS[k].map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(val)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>';
 }
+function deckHTML(n){
+ const w=wolvesFor(Math.max(6,n)),cn=Math.max(6,n)-w-3;
+ const items=[['lupo',w,1],['veggente',1,0],['guardia',1,0],['medium',1,0],['contadino',cn,0]];
+ return '<div class="card deck">'+items.map(i=>'<div class="rl"><div class="ic'+(i[2]?' w':'')+'">'+ART[i[0]]+'<span class="bd">'+i[1]+'</span></div><span style="color:'+(i[2]?'var(--wolf)':'var(--ink)')+'">'+esc(ROLES[i[0]].n.replace('Guardia del corpo','Guardia'))+'</span></div>').join('')+'</div>';
+}
+function settingsDrawer(){
+ const S=room.settings,o=ordered();const nb=o.filter(id=>P[id].bot).length;
+ return '<div class="drawer" data-a="settings"><div class="card" data-a="stop" style="max-height:88dvh;overflow:auto"><h3>Tempi e voce</h3>'+['roleSec','gapSec','discussSec','voteSec','runoffSec','narrate','rate','pitch'].map(k=>selectHTML(k,S[k])).join('')+
+  '<button class="btn ghost" data-a="testvoice">Prova la voce</button>'+(haveVoice()?'':'<p class="small mute">La voce non è disponibile su questo telefono: il testo comparirà sul tuo schermo.</p>')+
+  '<h3 style="margin-top:6px">Partita di prova</h3><p class="small mute">Giochi da solo con finti giocatori che agiscono a caso. Scegli tu il ruolo da provare.</p>'+
+  '<button class="btn ghost" data-a="addbots">Aggiungi finti giocatori (fino a 8)</button>'+(nb?'<button class="btn ghost" data-a="rmbots">Togli i finti giocatori</button><label>Il tuo ruolo nella prova<select data-s="testRole"><option value="">A sorte</option>'+Object.keys(ROLES).map(k=>'<option value="'+k+'"'+(room.testRole===k?' selected':'')+'>'+ROLES[k].n+'</option>').join('')+'</select></label>':'')+
+  '<button class="btn" data-a="settings">Fatto</button></div></div>';
+}
 function vLobby(){
- const o=ordered(),n=o.length,S=room.settings;
- let h='<div class="stack"><div class="top"><span class="mute small">Codice della stanza</span><button class="link" data-a="leave">Esci</button></div><div class="code">'+esc(room.code)+'</div>'+
- '<p class="mute small" style="text-align:center">Gli altri entrano con questo codice. Giocatori: '+n+' (da 6 a 20).</p></div>';
- h+=ringHTML(null);
- h+='<div class="stack"><h3>Come siete seduti</h3><p class="small mute">Metti i giocatori nell’ordine del tavolo, andando verso destra. Il voto parte sempre da qui.</p>'+
-  playersList({extra:(id,i)=>isHost?'<button class="btn ghost sm" data-a="up" data-v="'+id+'"'+(i===0?' disabled':'')+' aria-label="Su">&uarr;</button><button class="btn ghost sm" data-a="down" data-v="'+id+'"'+(i===n-1?' disabled':'')+' aria-label="Giù">&darr;</button>'+(id!==pid?'<button class="btn ghost sm" data-a="kick" data-v="'+id+'" aria-label="Rimuovi">&times;</button>':''):''})+'</div>';
+ const o=ordered(),n=o.length;
+ let h='<div class="top"><span class="mute small">Codice della stanza</span><button class="link" data-a="leave" style="padding:0">Esci</button></div><div class="code">'+esc(room.code)+'</div>'+
+ '<div class="card count"><div><div class="tt">Giocatori</div><div class="small mute">da 6 a 20 · tocca le frecce per l’ordine al tavolo</div></div><div class="nn '+(n>=6&&n<=20?'ok':'')+'">'+n+'</div></div>'+deckHTML(n);
+ h+=playersList({extra:(id,i)=>isHost?'<button class="btn ghost sm" data-a="up" data-v="'+id+'"'+(i===0?' disabled':'')+' aria-label="Su">&uarr;</button><button class="btn ghost sm" data-a="down" data-v="'+id+'"'+(i===n-1?' disabled':'')+' aria-label="Giù">&darr;</button>'+(id!==pid?'<button class="btn ghost sm" data-a="kick" data-v="'+id+'" aria-label="Rimuovi">&times;</button>':''):''}).replace('class="plist"','class="plist fl"');
  if(isHost){
-  const w=n>=6?wolvesFor(n):0;
-  h+='<div class="card"><h3>Tempi e voce</h3>'+['roleSec','gapSec','discussSec','voteSec','runoffSec','narrate','rate','pitch'].map(k=>selectHTML(k,S[k])).join('')+
-   '<button class="btn ghost" data-a="testvoice">Prova la voce</button>'+
-   (haveVoice()?'':'<p class="small mute">La voce non è disponibile su questo telefono: il testo comparirà sul tuo schermo e lo leggi tu.</p>')+'</div>';
-  h+='<p class="small mute">'+(n>=6?'Con '+n+' giocatori: '+w+' lupi, veggente, guardia del corpo, medium e '+(n-w-3)+' contadin'+(n-w-3===1?'o':'i')+'.':'Servono almeno 6 giocatori.')+'</p>';
-  const nb=o.filter(id=>P[id].bot).length;
-  h+='<div class="card"><h3>Partita di prova</h3><p class="small mute">Giochi da solo con finti giocatori che agiscono a caso. Scegli tu il ruolo da provare.</p>'+
-   '<button class="btn ghost" data-a="addbots">Aggiungi finti giocatori (fino a 8)</button>'+(nb?'<button class="btn ghost" data-a="rmbots">Togli i finti giocatori</button><label>Il tuo ruolo nella prova<select data-s="testRole"><option value="">A sorte</option>'+Object.keys(ROLES).map(k=>'<option value="'+k+'"'+(room.testRole===k?' selected':'')+'>'+ROLES[k].n+'</option>').join('')+'</select></label>':'')+'</div>';
-  h+='<button class="btn" data-a="start"'+(n<6||n>20?' disabled':'')+'>Distribuisci i ruoli</button>';
+  h+='<div class="row"><button class="btn ghost" data-a="settings" style="flex:1">Impostazioni</button><button class="btn" data-a="start"'+(n<6||n>20?' disabled':'')+' style="flex:2">Distribuisci i ruoli</button></div>';
+  if(ui.set)h+=settingsDrawer();
  }else h+='<p class="mute" style="text-align:center">Aspetta che il narratore avvii la partita.</p>';
  return h;
 }
@@ -721,7 +775,7 @@ function vReveal(){
  const r=ROLES[m.role],wolf=m.role==='lupo';
  const mates=wolf?ordered().filter(id=>id!==pid&&P[id].role==='lupo'):[];
  const ready=ordered().filter(id=>P[id].ready).length,n=ordered().length;
- let h='<div class="stack"><h2>Il tuo ruolo</h2><p class="mute small">Tocca la carta per vederla o nasconderla. Non farla vedere a nessuno.</p></div>';
+ let h='<div><h2>Il tuo ruolo</h2><p class="mute small">Tocca la carta per vederla o nasconderla. Non farla vedere a nessuno.</p></div>';
  h+='<div class="rolecard'+(wolf?' wolf':'')+'" data-a="flip" role="button" tabindex="0">'+(ui.showRole?
   '<div class="art">'+ART[m.role]+'</div><div class="rn">'+esc(r.n)+'</div><p>'+esc(r.d)+'</p>'+(wolf?'<p class="small" style="color:var(--wolf)">'+(mates.length?'Gli altri lupi: '+mates.map(id=>esc(nm(id))).join(', ')+'.':'Sei l’unico lupo.')+'</p>':''):
   '<div class="rn" style="color:var(--mute)">Tocca per scoprire</div>')+'</div>';
@@ -769,13 +823,13 @@ function vDay(){
  const start=room.nightDead||room.lastDeadId||room.hostId;
  const first=firstAliveRight(ordered(),alive,start);
  let h='<div class="top"><h2>Giorno '+room.day+'</h2><span class="chip '+(m&&m.alive?'ok':'dead')+'">'+(m&&m.alive?'vivo':'fuori')+'</span></div>';
- h+='<div class="card"><p class="say" style="font-size:22px;text-align:left">'+(room.nightDead?'Questa notte è morto <b style="color:var(--wolf)">'+esc(nm(room.nightDead))+'</b>.':'Questa notte non è morto nessuno.')+'</p></div>';
+ h+='<div class="card"><p class="say" style="font-size:20px;text-align:left">'+(room.nightDead?'Questa notte è morto <b style="color:var(--wolf)">'+esc(nm(room.nightDead))+'</b>.':'Questa notte non è morto nessuno.')+'</p></div>';
  if(room.discussEndAt)h+='<div class="stack"><p class="small mute">Tempo di discussione</p>'+cdHTML(room.discussEndAt,room.settings.discussSec*1000)+'</div>';
  h+=ringHTML(first);
  h+='<p class="small mute">Il voto parte da <b style="color:var(--lamp)">'+esc(first?nm(first):'?')+'</b>, il primo vivo a destra'+(room.nightDead?' del morto della notte.':'.')+'</p>';
  h+=playersList({cur:first});
  const notes=(m&&m.notes)||[];
- if(notes.length)h+='<div class="card"><h3>I tuoi indizi</h3>'+notes.map(x=>'<p><span class="mute small">Notte '+x.n+(x.k==='v'?' · veggente':' · medium')+'</span><br>'+esc(x.text)+'</p>').join('')+'</div>';
+ if(notes.length)h+='<div class="card scr" style="max-height:15dvh"><h3>I tuoi indizi</h3>'+notes.map(x=>'<p><span class="mute small">Notte '+x.n+(x.k==='v'?' · veggente':' · medium')+'</span><br>'+esc(x.text)+'</p>').join('')+'</div>';
  if(isHost)h+='<button class="btn" data-a="vote">Inizia le votazioni</button>';
  else h+='<p class="mute" style="text-align:center">Discutete. Il narratore apre il voto.</p>';
  return h;
@@ -813,18 +867,19 @@ function vRunoff(){
 }
 function vResult(){
  const e=room.elim,info=room.elimInfo||{};
- let h='<h2>Il villaggio ha deciso</h2><div class="card"><p class="say">'+(e?'<b style="color:var(--wolf)">'+esc(nm(e))+'</b> è eliminato.':'Nessuno è eliminato.')+'</p></div>';
+ let h='<h2>Il villaggio ha deciso</h2><div class="scr fl stack"><div class="card"><p class="say">'+(e?'<b style="color:var(--wolf)">'+esc(nm(e))+'</b> è eliminato.':'Nessuno è eliminato.')+'</p></div>';
  const t=info.tally||{},ks=Object.keys(t).sort((a,b)=>t[b]-t[a]);
  if(ks.length)h+='<div class="card"><h3>Voto a turno</h3>'+ks.map(k=>'<p>'+esc(nm(k))+' <span class="mute">· '+t[k]+(t[k]===1?' voto':' voti')+'</span></p>').join('')+'</div>';
  if(info.how==='ballottaggio'){const c=info.counts||{};h+='<div class="card"><h3>Ballottaggio</h3>'+Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>'<p>'+esc(nm(k))+' <span class="mute">· '+c[k]+(c[k]===1?' voto':' voti')+'</span></p>').join('')+(info.coin?'<p class="mute small">Parità: ha deciso la moneta.</p>':'')+'</div>'}
+ h+='</div>';
  if(isHost)h+='<button class="btn" data-a="next">'+(room.winner?'Scopri chi ha vinto':'Fai calare la notte')+'</button>';
  else h+='<p class="mute" style="text-align:center">Aspetta il narratore.</p>';
  return h;
 }
 function vEnd(){
  const w=room.winner;
- let h='<div class="stack"><p class="mute small">Fine della partita</p><h1 style="font-size:40px;color:'+(w==='lupi'?'var(--wolf)':'var(--vill)')+'">'+(w==='lupi'?'Vincono i lupi':'Vince il villaggio')+'</h1></div>';
- h+=playersList({extra:id=>'<span class="chip" style="'+(P[id].role==='lupo'?'background:#4a1d15;color:#f2b0a2':'')+'">'+esc(ROLES[P[id].role]?ROLES[P[id].role].n:'')+'</span>'});
+ let h='<div><p class="mute small">Fine della partita</p><h1 style="font-size:38px;color:'+(w==='lupi'?'var(--wolf)':'var(--vill)')+'">'+(w==='lupi'?'Vincono i lupi':'Vince il villaggio')+'</h1></div>';
+ h+=playersList({extra:id=>'<span class="chip" style="'+(P[id].role==='lupo'?'background:#4a1d15;color:#f2b0a2':'')+'">'+esc(ROLES[P[id].role]?ROLES[P[id].role].n:'')+'</span>'}.replace('class="plist"','class="plist fl"'));
  h+=isHost?'<button class="btn" data-a="newgame">Nuova partita con gli stessi giocatori</button>':'<p class="mute" style="text-align:center">Il narratore può avviare un’altra partita.</p>';
  h+='<button class="link" data-a="leave">Esci dalla stanza</button>';
  return h;
@@ -884,6 +939,7 @@ document.addEventListener('click',e=>{
   case 'kick':{if(isHost&&P[v]){db.doc('rooms/'+code+'/players/'+v).delete().catch(()=>{});delete P[v];hset({order:ordered().filter(x=>x!==v)})}break}
   case 'testvoice':say('Il villaggio si addormenta. Tutti chiudono gli occhi.');break;
   case 'start':startGame();break;
+  case 'settings':ui.set=!ui.set;sched();break;
   case 'addbots':addBots();break;
   case 'rmbots':removeBots();break;
   case 'flip':ui.showRole=!ui.showRole;sched();break;
