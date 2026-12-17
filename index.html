@@ -209,6 +209,7 @@ body.hasbg #app .mute{color:#d9d2ea;text-shadow:0 1px 6px #000,0 0 3px #000}
 </style>
 
 <script>
+window.addEventListener('error',function(ev){var a=document.getElementById('app');if(a&&!a.children.length){a.innerHTML='<div style="margin:auto;padding:24px;text-align:center;color:#eee;font:16px sans-serif"><h2>Qualcosa si è inceppato</h2><p style="opacity:.7">'+String(ev.message||'').replace(/</g,'&lt;').slice(0,160)+'</p><button style="padding:12px 20px;font-size:16px" onclick="try{localStorage.removeItem(\'lupus.room\');navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){x.unregister()})});caches.keys().then(function(k){k.forEach(function(x){caches.delete(x)})})}catch(e){};location.reload()">Ricomincia</button></div>'}});
 //#PURE
 function wolvesFor(n){return n<=8?2:n<=12?3:4}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -691,7 +692,7 @@ async function say(text,T){
   }catch(e){if(e==='abort')throw e}
   try{
    if('speechSynthesis' in window){
-    const parts=text.split(/(?<=[.!?])\s+/).filter(Boolean);
+    const parts=(text.match(/[^.!?]+[.!?]*\s*/g)||[text]).map(x=>x.trim()).filter(Boolean);
     for(const part of parts){
      await new Promise(res=>{const u=new SpeechSynthesisUtterance(part);u.lang='it-IT';u.rate=S.rate||0.92;u.pitch=S.pitch||0.8;const v=pickVoice(S.voice);if(v)u.voice=v;u.onend=res;u.onerror=res;speechSynthesis.speak(u);setTimeout(res,Math.max(4000,part.length*150+2500))});
      chk();await slp(220,T);
@@ -1130,7 +1131,15 @@ function setBg(k){
  el.className=k;document.body.classList.toggle('hasbg',!!k);el.innerHTML=k?forestSVG(k==='day'):'';el.style.display=k?'block':'none';
 }
 function render(){
- cue();checkBite();
+ try{renderInner()}catch(e){console.error(e);try{showFatal(e)}catch(_){}}
+}
+function showFatal(e){
+ const m=String(e&&e.message||e).slice(0,160);
+ app.innerHTML='<div class="card" style="margin:auto;text-align:center"><h2>Qualcosa si è inceppato</h2><p class="mute">'+m.replace(/</g,'&lt;')+'</p><button class="btn" data-a="resetapp">Ricomincia</button></div>';lastHTML='';
+}
+function renderInner(){
+ try{cue()}catch(e){console.error(e)}
+ try{checkBite()}catch(e){console.error(e)}
  const sel=document.activeElement;
  if(sel&&sel.tagName==='SELECT'&&app.contains(sel)){pendingRender=false;return}
  let h;
@@ -1198,6 +1207,7 @@ document.addEventListener('click',e=>{
   case 'newgame':if(isHost)newGame();break;
   case 'menu':ui.menu=!ui.menu;sched();break;
   case 'pause':paused=!paused;sched();break;
+  case 'resetapp':try{localStorage.removeItem('lupus.room')}catch(e){}try{navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}catch(e){}location.reload();break;
   case 'abort':if(isHost){ui.menu=false;newGame()}break;
  }
 });
